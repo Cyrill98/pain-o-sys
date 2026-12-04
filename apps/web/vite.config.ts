@@ -9,7 +9,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // Read VITE_* variables from the repo-root .env (shared with the API).
 const envDir = path.resolve(dirname, '../..');
 
-const SAND = '#f8f4ec';
+const SAND = '#e5e7e3';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir, '');
@@ -30,8 +30,8 @@ export default defineConfig(({ mode }) => {
         // Icons are generated from public/icon.svg (see pwa-assets.config.ts).
         pwaAssets: { config: true, overrideManifestIcons: true },
         manifest: {
-          name: 'Painting Quote',
-          short_name: 'Paint',
+          name: 'PaintMan',
+          short_name: 'PaintMan',
           description:
             'Try paint colors on your walls and request a quote. / Cuba warna cat pada dinding anda dan minta sebut harga.',
           lang: 'en',
@@ -41,10 +41,7 @@ export default defineConfig(({ mode }) => {
           orientation: 'portrait',
           background_color: SAND,
           theme_color: SAND,
-          shortcuts: [
-            { name: 'Request a quote', short_name: 'Quote', url: '/request' },
-            { name: 'Admin', url: '/admin' },
-          ],
+          shortcuts: [{ name: 'Request a quote', short_name: 'Quote', url: '/request' }],
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],

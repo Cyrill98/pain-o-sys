@@ -31,11 +31,14 @@ export function Field({
   label,
   hint,
   htmlFor,
+  error,
   children,
 }: {
   label: string;
   hint?: string;
   htmlFor: string;
+  /** Shown under the control; give the control aria-describedby={`${htmlFor}-error`}. */
+  error?: string;
   children: ReactNode;
 }) {
   return (
@@ -44,7 +47,13 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint && <p className="text-caption text-muted-foreground">{hint}</p>}
+      {error ? (
+        <p id={`${htmlFor}-error`} className="text-body-sm text-danger">
+          {error}
+        </p>
+      ) : (
+        hint && <p className="text-caption text-muted-foreground">{hint}</p>
+      )}
     </div>
   );
 }
@@ -71,7 +80,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex h-tap flex-1 items-center justify-center rounded-full border px-3 text-label transition-colors',
+            'inline-flex h-tap flex-1 items-center justify-center rounded-md border px-3 text-label transition-colors',
             value === o.value
               ? 'border-transparent bg-brand-soft text-ink'
               : 'border-line hover:bg-accent',

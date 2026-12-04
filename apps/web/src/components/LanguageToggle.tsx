@@ -30,7 +30,7 @@ export function LanguageToggle({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={t('language.label')}
-      className={cn('inline-flex h-tap rounded-full bg-muted p-1', className)}
+      className={cn('inline-flex h-tap rounded-md bg-muted p-1', className)}
     >
       {LANGUAGES.map((lang) => (
         <button
@@ -41,7 +41,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           aria-label={t(`language.name.${lang}`)}
           onClick={() => choose(lang)}
           className={cn(
-            'min-w-12 rounded-full px-3 text-label transition-colors',
+            'min-w-12 rounded-md px-3 text-label transition-colors',
             lang === current
               ? 'bg-primary text-primary-foreground'
               : 'text-muted-foreground hover:text-foreground',

@@ -8,3 +8,8 @@ package-lock.json
 skills-lock.json
 apps/web/public/ort
 apps/web/public/models
+# Design records and installed design tooling (generated, not app code)
+.impeccable
+.github/skills
+.github/hooks
+.github/agents

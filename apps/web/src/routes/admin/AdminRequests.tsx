@@ -37,7 +37,7 @@ export function AdminRequests() {
             aria-pressed={status === s}
             onClick={() => setStatus(s)}
             className={cn(
-              'h-9 shrink-0 rounded-full border px-3 text-label',
+              'h-9 shrink-0 rounded-md border px-3 text-label',
               status === s
                 ? 'border-transparent bg-brand-soft text-ink'
                 : 'border-line text-muted-foreground',

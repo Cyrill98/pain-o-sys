@@ -54,7 +54,7 @@ export function ColorPicker({
             onClick={() => setFamily(f)}
             aria-pressed={family === f}
             className={cn(
-              'h-9 shrink-0 rounded-full border px-3 text-label transition-colors',
+              'h-9 shrink-0 rounded-md border px-3 text-label transition-colors',
               family === f
                 ? 'border-transparent bg-brand-soft text-ink'
                 : 'border-line text-muted-foreground hover:bg-accent',

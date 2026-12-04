@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Check, ChevronDown, Copy, Eye, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import {
   AREAS_BY_PROPERTY,
   AREA_CONDITIONS,
+  SIZE_RANGES,
   MAX_AREAS,
   PROPERTY_TYPES,
+  normalizePhone,
   type AreaCondition,
   type AreaType,
   type Color,
   type CreateRequestResponse,
   type PropertyType,
+  type SizeRange,
 } from '@app/shared';
 import { PublicLayout } from '@/components/booking/PublicLayout';
 import { Turnstile } from '@/components/booking/Turnstile';
@@ -23,6 +26,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { readableOn } from '@/lib/color-utils';
+import { clearDraft, loadDraft, saveDraft } from '@/lib/draft';
 import { useErrorMessage } from '@/lib/errors';
 import { useLang } from '@/lib/lang';
 import {
@@ -32,6 +36,7 @@ import {
   useColors,
   usePublicSettings,
 } from '@/lib/public-api';
+import { repaint } from '@/lib/repaint';
 import { cn } from '@/lib/utils';
 
 type Step = 'property' | 'areas' | 'details' | 'contact' | 'sent';
@@ -42,6 +47,8 @@ interface AreaDraft {
   areaType: AreaType;
   label: string;
   exterior: boolean;
+  /** '' = not sure; 'exact' shows the number field. */
+  sizeChoice: SizeRange | 'exact' | '';
   sizeSqft: string;
   condition: AreaCondition;
   furnished: boolean;
@@ -49,14 +56,34 @@ interface AreaDraft {
   original: Blob | null;
   snapshot: Blob | null;
   snapshotUrl: string | null;
+  mask: Uint8Array | null;
 }
+
+const EMPTY_CONTACT = { name: '', phone: '', town: '', address: '', dates: '', notes: '' };
+
+interface Draft {
+  property: PropertyType | null;
+  areas: AreaDraft[];
+  contact: typeof EMPTY_CONTACT;
+  consent: boolean;
+}
+
+type FieldKey = 'name' | 'phone' | 'consent' | 'check';
+const FIELD_IDS: Record<FieldKey, string> = {
+  name: 'c-name',
+  phone: 'c-phone',
+  consent: 'c-consent',
+  check: 'c-check',
+};
 
 let counter = 0;
 const newArea = (areaType: AreaType): AreaDraft => ({
-  key: `a${++counter}`,
+  // Unique across reloads, so areas restored from the draft never collide with new ones.
+  key: `a${Date.now().toString(36)}-${++counter}`,
   areaType,
   label: '',
   exterior: areaType === 'exterior_wall' || areaType === 'fence',
+  sizeChoice: '',
   sizeSqft: '',
   condition: 'good',
   furnished: false,
@@ -64,6 +91,7 @@ const newArea = (areaType: AreaType): AreaDraft => ({
   original: null,
   snapshot: null,
   snapshotUrl: null,
+  mask: null,
 });
 
 export function Request() {
@@ -75,17 +103,14 @@ export function Request() {
   const settings = usePublicSettings();
   const colors = useMemo(() => colorsQuery.data ?? [], [colorsQuery.data]);
 
-  const [step, setStep] = useState<Step>('property');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const [restored, setRestored] = useState(false);
   const [property, setProperty] = useState<PropertyType | null>(null);
   const [areas, setAreas] = useState<AreaDraft[]>([]);
-  const [contact, setContact] = useState({
-    name: '',
-    phone: '',
-    town: '',
-    address: '',
-    dates: '',
-    notes: '',
-  });
+  const [contact, setContact] = useState(EMPTY_CONTACT);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [consent, setConsent] = useState(false);
   const [token, setToken] = useState('');
   const [tokenReset, setTokenReset] = useState(0);
@@ -94,8 +119,8 @@ export function Request() {
   const [result, setResult] = useState<CreateRequestResponse | null>(null);
   const [opened, setOpened] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
-  const [previewFor, setPreviewFor] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
 
   // Free object URLs of preview thumbnails when leaving the page.
@@ -104,6 +129,66 @@ export function Request() {
     const list = urls.current;
     return () => list.forEach((u) => URL.revokeObjectURL(u));
   }, []);
+
+  // Each step (and the open visualizer) is a browser history entry, so Back goes back one
+  // screen instead of leaving the request. A step the draft can't support falls back.
+  const wanted = (params.get('step') ?? 'property') as Step;
+  const step: Step = result
+    ? 'sent'
+    : !property || !FORM_STEPS.includes(wanted)
+      ? 'property'
+      : areas.length === 0 && wanted !== 'property'
+        ? 'areas'
+        : wanted;
+  const previewFor = params.get('preview');
+
+  const push = (next: { step: Step; preview?: string }) =>
+    setParams(next.preview ? { step: next.step, preview: next.preview } : { step: next.step }, {
+      state: { inFlow: true },
+    });
+  const goBack = (fallback: Step) => {
+    if ((location.state as { inFlow?: boolean } | null)?.inFlow) void navigate(-1);
+    else setParams({ step: fallback }, { replace: true });
+  };
+
+  // Bring back an unfinished request, then keep it saved while the guest works.
+  useEffect(() => {
+    let cancelled = false;
+    void loadDraft<Draft>().then((draft) => {
+      if (cancelled) return;
+      if (draft) {
+        setProperty(draft.property);
+        setAreas(
+          draft.areas.map((a) => {
+            const url = a.snapshot ? URL.createObjectURL(a.snapshot) : null;
+            if (url) urls.current.push(url);
+            // Drafts saved before size ranges only have the typed number.
+            const sizeChoice = a.sizeChoice ?? (a.sizeSqft ? 'exact' : '');
+            return { ...a, sizeChoice, snapshotUrl: url };
+          }),
+        );
+        setContact(draft.contact);
+        setConsent(draft.consent);
+      }
+      setRestored(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!restored || result || !property) return;
+    const timer = setTimeout(() => {
+      void saveDraft<Draft>({
+        property,
+        areas: areas.map((a) => ({ ...a, snapshotUrl: null })),
+        contact,
+        consent,
+      });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [restored, result, property, areas, contact, consent]);
 
   useEffect(() => {
     top.current?.scrollIntoView({ block: 'start' });
@@ -115,7 +200,7 @@ export function Request() {
   const chooseProperty = (p: PropertyType) => {
     if (p !== property) setAreas([]);
     setProperty(p);
-    setStep('areas');
+    push({ step: 'areas' });
   };
 
   const toggleArea = (type: AreaType) =>
@@ -135,16 +220,39 @@ export function Request() {
       return [...list.slice(0, i + 1), copy, ...list.slice(i + 1)];
     });
 
-  const onPreview = (areaKey: string, r: VisualizerResult) => {
-    const url = URL.createObjectURL(r.snapshot);
+  const thumbnail = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
     urls.current.push(url);
+    return url;
+  };
+
+  const onPreview = (areaKey: string, r: VisualizerResult) => {
     update(areaKey, {
       colorId: r.colorId,
       original: r.original,
       snapshot: r.snapshot,
-      snapshotUrl: url,
+      snapshotUrl: thumbnail(r.snapshot),
+      mask: r.mask,
     });
-    setPreviewFor(null);
+    goBack('details');
+  };
+
+  /** A new color must never travel with a picture of the old one: repaint it, or drop it. */
+  const chooseColor = (area: AreaDraft, color: Color) => {
+    if (color.id === area.colorId) return;
+    update(area.key, { colorId: color.id, snapshot: null, snapshotUrl: null });
+    const { original, mask, key } = area;
+    if (!original || !mask) return;
+    void repaint(original, mask, color.hex)
+      .then((snapshot) => {
+        const url = thumbnail(snapshot);
+        setAreas((list) =>
+          list.map((a) =>
+            a.key === key && a.colorId === color.id ? { ...a, snapshot, snapshotUrl: url } : a,
+          ),
+        );
+      })
+      .catch(() => update(key, { original: null, mask: null }));
   };
 
   const colorOf = (id: string | null): Color | undefined => colors.find((c) => c.id === id);
@@ -152,16 +260,33 @@ export function Request() {
   // The spam-check key comes from the server, so it can be set without rebuilding the app.
   const siteKey = settings.data?.turnstileSiteKey ?? null;
   const needsToken = Boolean(siteKey);
-  const canSubmit =
-    settings.isSuccess &&
-    contact.name.trim() !== '' &&
-    contact.phone.trim() !== '' &&
-    consent &&
-    (!needsToken || token !== '');
+  const phoneError = () => (normalizePhone(contact.phone) ? undefined : t('contact.errors.phone'));
+
+  /** Everything still missing, in page order. Send stays tappable and explains. */
+  const validate = (): Partial<Record<FieldKey, string>> => {
+    const found: Partial<Record<FieldKey, string>> = {};
+    if (!contact.name.trim()) found.name = t('contact.errors.name');
+    const phone = phoneError();
+    if (phone) found.phone = phone;
+    if (!consent) found.consent = t('contact.errors.consent');
+    if (needsToken && !token) found.check = t('contact.errors.check');
+    return found;
+  };
+  const clearError = (key: FieldKey) =>
+    setFieldErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!property || !canSubmit || busy) return;
+    if (!property || !settings.isSuccess || busy) return;
+    const found = validate();
+    setFieldErrors(found);
+    const first = (Object.keys(FIELD_IDS) as FieldKey[]).find((k) => found[k]);
+    if (first) {
+      const el = document.getElementById(FIELD_IDS[first]);
+      el?.scrollIntoView({ block: 'center' });
+      el?.focus({ preventScroll: true });
+      return;
+    }
     setError(null);
     try {
       setBusy('upload');
@@ -188,7 +313,8 @@ export function Request() {
           areaType: a.areaType,
           label: a.label || undefined,
           exterior: a.exterior,
-          sizeSqft: a.sizeSqft ? Math.round(Number(a.sizeSqft)) : undefined,
+          sizeSqft: a.sizeChoice === 'exact' && Number(a.sizeSqft) ? Number(a.sizeSqft) : undefined,
+          sizeRange: a.sizeChoice && a.sizeChoice !== 'exact' ? a.sizeChoice : undefined,
           condition: a.condition,
           furnished: a.furnished,
           colorId: a.colorId,
@@ -197,7 +323,8 @@ export function Request() {
         })),
       });
       setResult(res);
-      setStep('sent');
+      void clearDraft();
+      setParams({}, { replace: true });
     } catch (err) {
       setError(err);
       setToken('');
@@ -213,13 +340,21 @@ export function Request() {
       await navigator.clipboard.writeText(result.message);
       setCopied(true);
     } catch {
-      // Clipboard blocked: the text is still selectable on the page.
+      setCopyFailed(true); // show the text so it can be copied by hand
     }
   };
 
   const stepIndex = FORM_STEPS.indexOf(step);
-  const back = () => setStep(FORM_STEPS[Math.max(0, stepIndex - 1)]!);
+  const back = () => goBack(FORM_STEPS[Math.max(0, stepIndex - 1)]!);
   const previewArea = areas.find((a) => a.key === previewFor);
+
+  if (!restored) {
+    return (
+      <PublicLayout>
+        <p className="py-6 text-muted-foreground">{tc('loading')}</p>
+      </PublicLayout>
+    );
+  }
 
   return (
     <PublicLayout>
@@ -232,7 +367,7 @@ export function Request() {
                   key={s}
                   aria-current={s === step ? 'step' : undefined}
                   className={cn(
-                    'h-1.5 flex-1 rounded-full',
+                    'h-1.5 flex-1 rounded-md',
                     i <= stepIndex ? 'bg-brand-text' : 'bg-line',
                   )}
                 />
@@ -303,7 +438,7 @@ export function Request() {
                 type="button"
                 className="flex-1"
                 disabled={areas.length === 0}
-                onClick={() => setStep('details')}
+                onClick={() => push({ step: 'details' })}
               >
                 {tc('next')}
               </Button>
@@ -373,7 +508,7 @@ export function Request() {
                       >
                         <span
                           aria-hidden
-                          className="size-8 shrink-0 rounded-full border border-line"
+                          className="size-8 shrink-0 rounded-md border border-line"
                           style={{ backgroundColor: color?.hex ?? 'transparent' }}
                         />
                         <span className="flex-1 truncate">
@@ -394,7 +529,7 @@ export function Request() {
                           colors={colors}
                           value={a.colorId}
                           onChange={(c) => {
-                            update(a.key, { colorId: c.id });
+                            chooseColor(a, c);
                             setPickerFor(null);
                           }}
                         />
@@ -413,7 +548,7 @@ export function Request() {
                             type="button"
                             variant="outline"
                             className="flex-1"
-                            onClick={() => setPreviewFor(a.key)}
+                            onClick={() => push({ step: 'details', preview: a.key })}
                           >
                             <Eye />
                             {t('details.previewAgain')}
@@ -422,7 +557,12 @@ export function Request() {
                             type="button"
                             variant="ghost"
                             onClick={() =>
-                              update(a.key, { original: null, snapshot: null, snapshotUrl: null })
+                              update(a.key, {
+                                original: null,
+                                snapshot: null,
+                                snapshotUrl: null,
+                                mask: null,
+                              })
                             }
                           >
                             {t('details.removePreview')}
@@ -433,7 +573,7 @@ export function Request() {
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setPreviewFor(a.key)}
+                        onClick={() => push({ step: 'details', preview: a.key })}
                         disabled={colors.length === 0}
                       >
                         <Eye />
@@ -446,15 +586,39 @@ export function Request() {
                       hint={t('details.sizeHint')}
                       htmlFor={`size-${a.key}`}
                     >
-                      <Input
+                      <Select
                         id={`size-${a.key}`}
-                        inputMode="numeric"
-                        value={a.sizeSqft}
+                        value={a.sizeChoice}
                         onChange={(e) =>
-                          update(a.key, { sizeSqft: e.target.value.replace(/\D/g, '').slice(0, 6) })
+                          update(a.key, {
+                            sizeChoice: e.target.value as AreaDraft['sizeChoice'],
+                          })
                         }
-                      />
+                      >
+                        <option value="">{t('details.sizeUnsure')}</option>
+                        {SIZE_RANGES.map((r) => (
+                          <option key={r} value={r}>
+                            {t(`details.sizes.${r}`)}
+                          </option>
+                        ))}
+                        <option value="exact">{t('details.sizeExact')}</option>
+                      </Select>
                     </Field>
+
+                    {a.sizeChoice === 'exact' && (
+                      <Field label={t('details.sizeNumber')} htmlFor={`sqft-${a.key}`}>
+                        <Input
+                          id={`sqft-${a.key}`}
+                          inputMode="numeric"
+                          value={a.sizeSqft}
+                          onChange={(e) =>
+                            update(a.key, {
+                              sizeSqft: e.target.value.replace(/\D/g, '').slice(0, 6),
+                            })
+                          }
+                        />
+                      </Field>
+                    )}
 
                     <Segmented
                       label={t('details.where')}
@@ -500,7 +664,7 @@ export function Request() {
               <Button type="button" variant="outline" className="flex-1" onClick={back}>
                 {tc('back')}
               </Button>
-              <Button type="button" className="flex-1" onClick={() => setStep('contact')}>
+              <Button type="button" className="flex-1" onClick={() => push({ step: 'contact' })}>
                 {tc('next')}
               </Button>
             </div>
@@ -524,11 +688,11 @@ export function Request() {
                   return (
                     <li
                       key={a.key}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-caption"
+                      className="inline-flex items-center gap-1.5 rounded-md bg-card px-2.5 py-1 text-caption"
                     >
                       <span
                         aria-hidden
-                        className="size-3 rounded-full border border-line"
+                        className="size-3 rounded-md border border-line"
                         style={{
                           backgroundColor: c?.hex ?? 'transparent',
                           color: c ? readableOn(c.hex) : undefined,
@@ -541,25 +705,43 @@ export function Request() {
               </ul>
             </div>
 
-            <Field label={t('contact.name')} htmlFor="c-name">
+            <Field label={t('contact.name')} htmlFor="c-name" error={fieldErrors.name}>
               <Input
                 id="c-name"
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? 'c-name-error' : undefined}
                 autoComplete="name"
                 maxLength={80}
                 value={contact.name}
-                onChange={(e) => setContact({ ...contact, name: e.target.value })}
+                onChange={(e) => {
+                  setContact({ ...contact, name: e.target.value });
+                  clearError('name');
+                }}
                 required
               />
             </Field>
-            <Field label={t('contact.phone')} hint={t('contact.phoneHelp')} htmlFor="c-phone">
+            <Field
+              label={t('contact.phone')}
+              hint={t('contact.phoneHelp')}
+              htmlFor="c-phone"
+              error={fieldErrors.phone}
+            >
               <Input
                 id="c-phone"
+                aria-invalid={Boolean(fieldErrors.phone)}
+                aria-describedby={fieldErrors.phone ? 'c-phone-error' : undefined}
+                onBlur={() => {
+                  if (contact.phone.trim()) setFieldErrors((e) => ({ ...e, phone: phoneError() }));
+                }}
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="012-345 6789"
                 value={contact.phone}
-                onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                onChange={(e) => {
+                  setContact({ ...contact, phone: e.target.value });
+                  clearError('phone');
+                }}
                 required
               />
             </Field>
@@ -600,9 +782,15 @@ export function Request() {
 
             <label className="flex items-start gap-3 text-body-sm">
               <input
+                id="c-consent"
                 type="checkbox"
                 checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
+                aria-invalid={Boolean(fieldErrors.consent)}
+                aria-describedby={fieldErrors.consent ? 'c-consent-error' : undefined}
+                onChange={(e) => {
+                  setConsent(e.target.checked);
+                  clearError('consent');
+                }}
                 className="mt-1 size-5 shrink-0 accent-[var(--brand-text)]"
               />
               <span>
@@ -613,7 +801,27 @@ export function Request() {
               </span>
             </label>
 
-            <Turnstile onToken={setToken} lang={lang} siteKey={siteKey} resetKey={tokenReset} />
+            {fieldErrors.consent && (
+              <p id="c-consent-error" className="-mt-3 text-body-sm text-danger">
+                {fieldErrors.consent}
+              </p>
+            )}
+
+            <div id="c-check" tabIndex={-1}>
+              <Turnstile onToken={setToken} lang={lang} siteKey={siteKey} resetKey={tokenReset} />
+              {fieldErrors.check && !token && (
+                <p className="mt-2 text-body-sm text-danger">{fieldErrors.check}</p>
+              )}
+            </div>
+
+            {Object.values(fieldErrors).some(Boolean) && (
+              <p
+                role="alert"
+                className="rounded-md bg-danger-soft px-4 py-3 text-body-sm text-danger"
+              >
+                {t('contact.errors.summary')}
+              </p>
+            )}
 
             {error != null && (
               <p
@@ -634,7 +842,11 @@ export function Request() {
               >
                 {tc('back')}
               </Button>
-              <Button type="submit" className="flex-[2]" disabled={!canSubmit || busy !== null}>
+              <Button
+                type="submit"
+                className="flex-[2]"
+                disabled={!settings.isSuccess || busy !== null}
+              >
                 {busy === 'upload'
                   ? t('contact.uploading')
                   : busy === 'send'
@@ -673,16 +885,55 @@ export function Request() {
               )
             )}
 
-            <div className="flex flex-col gap-2">
+            <section aria-labelledby="sent-summary" className="flex flex-col gap-3">
+              <h2 id="sent-summary" className="text-title">
+                {t('sent.summary')}
+              </h2>
+              <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-card">
+                {areas.map((a) => {
+                  const c = colorOf(a.colorId);
+                  return (
+                    <li key={a.key} className="flex items-center gap-3 p-3">
+                      {a.snapshotUrl ? (
+                        <img
+                          src={a.snapshotUrl}
+                          alt=""
+                          className="size-14 rounded-md object-cover"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="size-14 shrink-0 rounded-md border border-line"
+                          style={{ backgroundColor: c?.hex ?? 'transparent' }}
+                        />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block text-label">
+                          {a.label || t(`areas.names.${a.areaType}`)}
+                        </span>
+                        <span className="block text-body-sm text-muted-foreground">
+                          {c ? [c.name, c.code].filter(Boolean).join(' · ') : t('details.noColor')}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
               <p className="text-caption text-muted-foreground">{t('sent.fallback')}</p>
               <Button type="button" variant="outline" onClick={() => void copyMessage()}>
                 {copied ? <Check /> : <Copy />}
                 {copied ? t('sent.copied') : t('sent.copy')}
               </Button>
-              <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 text-caption whitespace-pre-wrap">
-                {result.message}
-              </pre>
-            </div>
+              {copyFailed && (
+                <Textarea
+                  readOnly
+                  value={result.message}
+                  aria-label={t('sent.copy')}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="min-h-40 text-body-sm"
+                />
+              )}
+            </section>
 
             <Button asChild variant="ghost">
               <Link to={`/${lang}`} reloadDocument>
@@ -697,7 +948,7 @@ export function Request() {
         <Visualizer
           colors={colors}
           initialColorId={previewArea.colorId}
-          onCancel={() => setPreviewFor(null)}
+          onCancel={() => goBack('details')}
           onDone={(r) => onPreview(previewArea.key, r)}
         />
       )}

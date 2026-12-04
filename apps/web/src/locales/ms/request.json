@@ -39,7 +39,7 @@
     "hint": "Bagi setiap kawasan, pilih warna dan cuba pada dinding anda.",
     "label": "Nama (pilihan)",
     "labelPlaceholder": "cth. Bilik tidur utama",
-    "size": "Anggaran saiz (kaki persegi)",
+    "size": "Anggaran saiz",
     "sizeHint": "Anggaran kasar pun tidak mengapa.",
     "where": "Lokasi",
     "interior": "Dalam",
@@ -61,7 +61,17 @@
     "previewDone": "Pratonton disimpan",
     "removePreview": "Buang pratonton",
     "duplicate": "Tambah satu lagi seperti ini",
-    "removeArea": "Buang kawasan ini"
+    "removeArea": "Buang kawasan ini",
+    "sizeUnsure": "Tidak pasti",
+    "sizeExact": "Saya tahu saiz tepat",
+    "sizeNumber": "Saiz dalam kaki persegi",
+    "sizes": {
+      "under_100": "Bawah 100 kaki persegi",
+      "100_300": "100–300 kaki persegi",
+      "300_600": "300–600 kaki persegi",
+      "600_1000": "600–1,000 kaki persegi",
+      "over_1000": "Lebih 1,000 kaki persegi"
+    }
   },
   "colors": {
     "search": "Cari nama atau kod",
@@ -124,7 +134,8 @@
       "quickLabel": "Pemilihan pantas (berasaskan warna)",
       "selecting": "Memilih…",
       "unsupported": "Menggunakan pemilihan pantas."
-    }
+    },
+    "discardConfirm": "Buang dinding yang telah dicat? Pilihan anda pada gambar ini akan hilang."
   },
   "contact": {
     "title": "Butiran anda",
@@ -144,7 +155,14 @@
     "summary": "Ringkasan",
     "areasCount_one": "{{count}} kawasan",
     "areasCount_other": "{{count}} kawasan",
-    "previews": "{{count}} dengan pratonton"
+    "previews": "{{count}} dengan pratonton",
+    "errors": {
+      "name": "Masukkan nama anda.",
+      "phone": "Masukkan nombor telefon yang sah, contohnya 012-345 6789.",
+      "consent": "Tandakan kotak supaya kami boleh menggunakan butiran anda untuk sebut harga.",
+      "check": "Lengkapkan semakan keselamatan di atas.",
+      "summary": "Sila betulkan ruangan yang ditanda untuk menghantar permintaan."
+    }
   },
   "sent": {
     "title": "Hampir siap!",
@@ -155,7 +173,8 @@
     "noWhatsapp": "WhatsApp belum disediakan, tetapi permintaan anda telah disimpan dan tukang cat boleh melihatnya.",
     "opened": "Terima kasih! Kami akan membalas melalui WhatsApp tidak lama lagi.",
     "again": "Mulakan permintaan lain",
-    "fallback": "Jika WhatsApp tidak terbuka, salin mesej dan hantar kepada kami secara manual."
+    "fallback": "Jika WhatsApp tidak terbuka, salin mesej dan hantar kepada kami secara manual.",
+    "summary": "Apa yang anda hantar"
   },
   "privacy": {
     "title": "Notis privasi",

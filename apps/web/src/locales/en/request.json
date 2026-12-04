@@ -39,7 +39,7 @@
     "hint": "For each area, choose a color and try it on your wall.",
     "label": "Name (optional)",
     "labelPlaceholder": "e.g. Master bedroom",
-    "size": "Approx. size (sqft)",
+    "size": "Approx. size",
     "sizeHint": "A rough guess is fine.",
     "where": "Location",
     "interior": "Inside",
@@ -61,7 +61,17 @@
     "previewDone": "Preview saved",
     "removePreview": "Remove preview",
     "duplicate": "Add another like this",
-    "removeArea": "Remove this area"
+    "removeArea": "Remove this area",
+    "sizeUnsure": "Not sure",
+    "sizeExact": "I know the exact size",
+    "sizeNumber": "Size in sqft",
+    "sizes": {
+      "under_100": "Under 100 sqft",
+      "100_300": "100–300 sqft",
+      "300_600": "300–600 sqft",
+      "600_1000": "600–1,000 sqft",
+      "over_1000": "Over 1,000 sqft"
+    }
   },
   "colors": {
     "search": "Search name or code",
@@ -124,7 +134,8 @@
       "quickLabel": "Quick selection (color-based)",
       "selecting": "Selecting…",
       "unsupported": "Using quick selection."
-    }
+    },
+    "discardConfirm": "Discard the painted wall? Your selection on this photo will be lost."
   },
   "contact": {
     "title": "Your details",
@@ -144,7 +155,14 @@
     "summary": "Summary",
     "areasCount_one": "{{count}} area",
     "areasCount_other": "{{count}} areas",
-    "previews": "{{count}} with preview"
+    "previews": "{{count}} with preview",
+    "errors": {
+      "name": "Enter your name.",
+      "phone": "Enter a valid phone number, for example 012-345 6789.",
+      "consent": "Tick the box so we can use your details for the quote.",
+      "check": "Complete the security check above.",
+      "summary": "Please fix the highlighted fields to send your request."
+    }
   },
   "sent": {
     "title": "Almost done!",
@@ -155,7 +173,8 @@
     "noWhatsapp": "WhatsApp isn't set up yet, but your request is saved and the painter can see it.",
     "opened": "Thank you! We'll reply on WhatsApp soon.",
     "again": "Start another request",
-    "fallback": "If WhatsApp doesn't open, copy the message and send it to us manually."
+    "fallback": "If WhatsApp doesn't open, copy the message and send it to us manually.",
+    "summary": "What you're sending"
   },
   "privacy": {
     "title": "Privacy notice",

@@ -1,10 +1,26 @@
 import { COLOR_FAMILIES, HEX_RE, type ColorFamily } from '@app/shared';
-import { hexToRgb, luma } from './recolor';
+import { hexToRgb } from './recolor';
 
-/** Black or white text, whichever reads better on this color. */
+/** WCAG relative luminance of an #RRGGBB color. */
+function relativeLuminance(hex: string) {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrast(a: string, b: string) {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
+/** Text color for a paint swatch: ink or white by real contrast, black if neither reaches 4.5:1. */
 export function readableOn(hex: string) {
-  const [r, g, b] = hexToRgb(hex);
-  return luma(r, g, b) > 150 ? '#1f2a27' : '#ffffff';
+  const best = contrast(hex, '#14202b') >= contrast(hex, '#ffffff') ? '#14202b' : '#ffffff';
+  return contrast(hex, best) >= 4.5 || contrast(hex, '#000000') < contrast(hex, best)
+    ? best
+    : '#000000';
 }
 
 /** Best-guess color family from a HEX, so the admin doesn't have to pick one. */

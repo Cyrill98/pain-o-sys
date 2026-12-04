@@ -1,4 +1,4 @@
-import type { AreaCondition, AreaType, Language, PropertyType } from '@app/shared';
+import type { AreaCondition, AreaType, Language, PropertyType, SizeRange } from '@app/shared';
 
 /** The WhatsApp message a guest sends to the admin, in the guest's language. */
 
@@ -14,11 +14,18 @@ const L = {
     color: 'Color',
     noColor: 'no color chosen yet',
     notes: 'Notes',
-    link: 'Photos and color previews',
+    link: 'Photos and color previews (painter login needed)',
     exterior: 'exterior',
     interior: 'interior',
     furnished: 'furnished',
     sqft: 'sqft',
+    range_: {
+      under_100: 'under 100 sqft',
+      '100_300': '100–300 sqft',
+      '300_600': '300–600 sqft',
+      '600_1000': '600–1,000 sqft',
+      over_1000: 'over 1,000 sqft',
+    },
     property_: {
       house: 'House',
       apartment: 'Apartment / Condo',
@@ -52,11 +59,18 @@ const L = {
     color: 'Warna',
     noColor: 'belum pilih warna',
     notes: 'Catatan',
-    link: 'Gambar dan pratonton warna',
+    link: 'Gambar dan pratonton warna (log masuk tukang cat diperlukan)',
     exterior: 'luar',
     interior: 'dalam',
     furnished: 'berperabot',
     sqft: 'kps',
+    range_: {
+      under_100: 'bawah 100 kps',
+      '100_300': '100–300 kps',
+      '300_600': '300–600 kps',
+      '600_1000': '600–1,000 kps',
+      over_1000: 'lebih 1,000 kps',
+    },
     property_: {
       house: 'Rumah',
       apartment: 'Apartment / Kondominium',
@@ -90,6 +104,7 @@ export interface MessageArea {
   label: string | null;
   exterior: boolean;
   sizeSqft: number | null;
+  sizeRange: SizeRange | null;
   condition: AreaCondition;
   furnished: boolean;
   colorName: string | null;
@@ -125,7 +140,7 @@ export function buildWhatsappMessage(m: MessageInput): string {
   m.areas.forEach((a, i) => {
     const parts = [
       a.label || t.area_[a.areaType],
-      a.sizeSqft ? `${a.sizeSqft} ${t.sqft}` : null,
+      a.sizeSqft ? `${a.sizeSqft} ${t.sqft}` : a.sizeRange ? t.range_[a.sizeRange] : null,
       a.exterior ? t.exterior : t.interior,
       t.condition_[a.condition],
       a.furnished ? t.furnished : null,

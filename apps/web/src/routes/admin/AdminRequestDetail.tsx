@@ -105,7 +105,7 @@ export function AdminRequestDetail() {
               disabled={patch.isPending}
               onClick={() => patch.mutate({ status: s })}
               className={cn(
-                'h-10 rounded-full border px-4 text-label',
+                'h-10 rounded-md border px-4 text-label',
                 r.status === s ? 'border-transparent bg-brand-soft text-ink' : 'border-line',
               )}
             >
@@ -150,7 +150,7 @@ export function AdminRequestDetail() {
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden
-                  className="size-10 shrink-0 rounded-full border border-line"
+                  className="size-10 shrink-0 rounded-md border border-line"
                   style={{ backgroundColor: a.colorHex ?? 'transparent' }}
                 />
                 <div>
@@ -164,7 +164,11 @@ export function AdminRequestDetail() {
               </div>
               <p className="text-body-sm text-muted-foreground">
                 {[
-                  a.sizeSqft ? t('requests.size', { size: a.sizeSqft }) : null,
+                  a.sizeSqft
+                    ? t('requests.size', { size: a.sizeSqft })
+                    : a.sizeRange
+                      ? tr(`details.sizes.${a.sizeRange}`)
+                      : null,
                   a.exterior ? t('requests.exterior') : t('requests.interior'),
                   tr(`details.conditions.${a.condition}`),
                   a.furnished ? t('requests.furnished') : null,

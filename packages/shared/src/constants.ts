@@ -62,6 +62,10 @@ export const AREAS_BY_PROPERTY: Record<PropertyType, readonly AreaType[]> = {
 export const AREA_CONDITIONS = ['good', 'patching', 'peeling'] as const;
 export type AreaCondition = (typeof AREA_CONDITIONS)[number];
 
+/** Rough size choices (sqft) for guests who haven't measured. "Not sure" is no value. */
+export const SIZE_RANGES = ['under_100', '100_300', '300_600', '600_1000', 'over_1000'] as const;
+export type SizeRange = (typeof SIZE_RANGES)[number];
+
 export const SURFACES = ['walls', 'ceiling', 'trim'] as const;
 export type Surface = (typeof SURFACES)[number];
 

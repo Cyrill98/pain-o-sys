@@ -5,7 +5,7 @@ import { Slot } from 'radix-ui';
 
 // Tenang status badges: pill, label type, soft tint + readable text colour.
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1 text-label whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-4',
+  'inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-md px-3 py-1 text-label whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-4',
   {
     variants: {
       variant: {

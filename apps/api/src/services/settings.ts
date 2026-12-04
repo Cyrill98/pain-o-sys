@@ -7,7 +7,7 @@ import { db, schema } from '../db/index.js';
 export async function getSettings(): Promise<AdminSettings> {
   const [row] = await db.select().from(schema.settings).where(eq(schema.settings.id, 1));
   return {
-    businessName: row?.businessName ?? 'Painting Services',
+    businessName: row?.businessName ?? 'PaintMan',
     whatsappNumber: row?.whatsappNumber ?? '',
   };
 }

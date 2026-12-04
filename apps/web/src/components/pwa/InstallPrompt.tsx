@@ -31,7 +31,7 @@ function IosSteps({ open, onClose }: { open: boolean; onClose: () => void }) {
         <ol className="flex flex-col gap-3">
           {steps.map((s, i) => (
             <li key={i} className="flex items-center gap-3 rounded-md bg-muted px-4 py-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-label text-primary-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-label text-primary-foreground">
                 {i + 1}
               </span>
               <span className="flex-1 text-body">{s.text}</span>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useBlocker } from 'react-router';
 import { Brush, Camera, Eraser, ImagePlus, Pointer, RotateCcw, Undo2, X } from 'lucide-react';
 import type { Color } from '@app/shared';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,8 @@ export interface VisualizerResult {
   original: Blob;
   snapshot: Blob;
   colorId: string;
+  /** Selected wall, one byte per photo pixel, so a later color change can repaint it. */
+  mask: Uint8Array;
 }
 
 /** Load a photo, honouring its EXIF rotation, scaled so the long side is at most MAX_SIDE. */
@@ -59,7 +62,6 @@ export function Visualizer({
   onCancel: () => void;
 }) {
   const { t } = useTranslation('request');
-  const { t: tc } = useTranslation();
   const [base, setBase] = useState<{ canvas: HTMLCanvasElement; pixels: Pixels } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +94,21 @@ export function Visualizer({
 
   const color = useMemo(() => colors.find((c) => c.id === colorId) ?? null, [colors, colorId]);
   const { hasMask, canUndo } = stats;
+
+  // Leaving with a painted wall asks first. One guard covers the X button and the phone's Back.
+  const finished = useRef(false);
+  const blocker = useBlocker(() => hasMask && !finished.current);
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return;
+    if (window.confirm(t('visualizer.discardConfirm'))) blocker.proceed();
+    else blocker.reset();
+  }, [blocker, t]);
+  useEffect(() => {
+    if (!hasMask) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasMask]);
 
   /** Call after changing the mask or history: redraws and refreshes the button states. */
   const commit = useCallback(() => {
@@ -305,7 +322,8 @@ export function Visualizer({
       setComparing(false);
       await new Promise((r) => requestAnimationFrame(() => r(null)));
       const [original, snapshot] = await Promise.all([toBlob(base.canvas), toBlob(view.current)]);
-      onDone({ original, snapshot, colorId: color.id });
+      finished.current = true;
+      onDone({ original, snapshot, colorId: color.id, mask: mask.current!.slice() });
     } catch {
       setError(t('visualizer.loadFailed'));
     } finally {
@@ -324,10 +342,10 @@ export function Visualizer({
       role="dialog"
       aria-modal="true"
       aria-label={t('visualizer.title')}
-      className="fixed inset-0 z-50 overflow-y-auto bg-background"
+      className="fixed inset-0 z-50 bg-background"
     >
-      <div className="mx-auto flex min-h-full max-w-md flex-col gap-4 px-4 py-4">
-        <div className="flex items-center justify-between gap-3">
+      <div className="mx-auto flex h-full max-w-md flex-col">
+        <div className="flex items-center justify-between gap-3 px-4 py-2">
           <h2 className="text-title">{t('visualizer.title')}</h2>
           <Button
             type="button"
@@ -341,9 +359,9 @@ export function Visualizer({
         </div>
 
         {!base ? (
-          <div className="flex flex-1 flex-col justify-center gap-4">
+          <div className="flex flex-1 flex-col justify-center gap-4 overflow-y-auto px-4 pb-4">
             <p className="text-body text-muted-foreground">{t('visualizer.disclaimer')}</p>
-            <label className="inline-flex h-tap cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
+            <label className="inline-flex h-tap cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-primary-foreground">
               <Camera className="size-5" aria-hidden />
               {t('visualizer.take')}
               <input
@@ -354,7 +372,7 @@ export function Visualizer({
                 onChange={(e) => void onFile(e.target.files?.[0])}
               />
             </label>
-            <label className="inline-flex h-tap cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-card px-6 font-semibold">
+            <label className="inline-flex h-tap cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-card px-6 font-semibold">
               <ImagePlus className="size-5" aria-hidden />
               {t('visualizer.upload')}
               <input
@@ -378,163 +396,164 @@ export function Visualizer({
           </div>
         ) : (
           <>
-            <div className="overflow-hidden rounded-lg border border-line bg-surface-200">
-              <canvas
-                ref={view}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={() => (stroke.current.active = false)}
-                aria-label={t('visualizer.tapHint')}
-                className={cn(
-                  'block h-auto w-full select-none',
-                  mode === 'tap'
-                    ? 'cursor-pointer touch-manipulation'
-                    : 'cursor-crosshair touch-none',
-                )}
-              />
-            </div>
-            <p className="text-body-sm text-muted-foreground" aria-live="polite">
-              {notice ??
-                (selecting
-                  ? t('visualizer.smart.selecting')
-                  : engine === 'smart' && smart.state === 'loading'
-                    ? smart.percent != null && smart.percent > 0
-                      ? t('visualizer.smart.loadingPercent', { percent: smart.percent })
-                      : t('visualizer.smart.loading')
-                    : engine === 'smart' && smart.state === 'analyzing'
-                      ? t('visualizer.smart.analyzing')
-                      : engine === 'quick' && smart.state === 'failed'
-                        ? t('visualizer.smart.failed')
-                        : hasMask
-                          ? t('visualizer.tapMore')
-                          : t('visualizer.tapHint'))}
-            </p>
-            {engine === 'smart' && (smart.state === 'loading' || smart.state === 'analyzing') && (
-              <Button type="button" variant="outline" className="self-start" onClick={useQuick}>
-                {t('visualizer.smart.useQuick')}
-              </Button>
-            )}
-            {engine === 'quick' && segmenterSupported() && smart.state !== 'failed' && (
-              <Button type="button" variant="ghost" className="self-start" onClick={useSmart}>
-                {t('visualizer.smart.useSmart')}
-              </Button>
-            )}
-
-            <div
-              role="radiogroup"
-              aria-label={t('visualizer.tap')}
-              className="grid grid-cols-3 gap-2"
-            >
-              {modes.map(({ key, icon: Icon, label }) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="radio"
-                  aria-checked={mode === key}
-                  onClick={() => setMode(key)}
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-3">
+              <div className="shrink-0 overflow-hidden rounded-lg border border-line bg-surface-200">
+                <canvas
+                  ref={view}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={onPointerMove}
+                  onPointerUp={onPointerUp}
+                  onPointerCancel={() => (stroke.current.active = false)}
+                  aria-label={t('visualizer.tapHint')}
                   className={cn(
-                    'inline-flex h-tap items-center justify-center gap-2 rounded-full border px-3 text-label',
-                    mode === key ? 'border-transparent bg-brand-soft text-ink' : 'border-line',
+                    'mx-auto block h-auto max-h-[44dvh] w-auto max-w-full select-none',
+                    mode === 'tap'
+                      ? 'cursor-pointer touch-manipulation'
+                      : 'cursor-crosshair touch-none',
                   )}
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {mode === 'tap' && engine === 'quick' && (
-              <label className="flex flex-col gap-1 text-label">
-                {t('visualizer.tolerance')}
-                <input
-                  type="range"
-                  min={5}
-                  max={80}
-                  value={tolerance}
-                  onChange={(e) => setTolerance(Number(e.target.value))}
-                  className="w-full accent-[var(--brand-text)]"
                 />
-              </label>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={undo} disabled={!canUndo}>
-                <Undo2 />
-                {t('visualizer.undo')}
-              </Button>
-              <Button type="button" variant="outline" onClick={reset} disabled={!hasMask}>
-                <RotateCcw />
-                {t('visualizer.reset')}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!hasMask}
-                onPointerDown={() => setComparing(true)}
-                onPointerUp={() => setComparing(false)}
-                onPointerLeave={() => setComparing(false)}
-                onPointerCancel={() => setComparing(false)}
-              >
-                {t('visualizer.hold')}
-              </Button>
-            </div>
-
-            <section aria-label={t('visualizer.color')} className="flex flex-col gap-2">
-              <p className="text-label">
-                {t('visualizer.color')}
-                {color && (
-                  <span className="ml-2 font-normal text-muted-foreground">
-                    {[color.name, color.code].filter(Boolean).join(' · ')}
-                  </span>
-                )}
+              </div>
+              <p className="text-body-sm text-muted-foreground" aria-live="polite">
+                {notice ??
+                  (selecting
+                    ? t('visualizer.smart.selecting')
+                    : engine === 'smart' && smart.state === 'loading'
+                      ? smart.percent != null && smart.percent > 0
+                        ? t('visualizer.smart.loadingPercent', { percent: smart.percent })
+                        : t('visualizer.smart.loading')
+                      : engine === 'smart' && smart.state === 'analyzing'
+                        ? t('visualizer.smart.analyzing')
+                        : engine === 'quick' && smart.state === 'failed'
+                          ? t('visualizer.smart.failed')
+                          : hasMask
+                            ? t('visualizer.tapMore')
+                            : t('visualizer.tapHint'))}
               </p>
-              {colors.length === 0 ? (
-                <p className="text-body-sm text-muted-foreground">{t('colors.none')}</p>
-              ) : (
-                <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
-                  {colors.map((c) => (
-                    <li key={c.id} className="shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setColorId(c.id)}
-                        aria-pressed={c.id === colorId}
-                        aria-label={[c.name, c.code].filter(Boolean).join(' ')}
-                        className={cn(
-                          'size-12 rounded-full border-2 text-caption',
-                          c.id === colorId
-                            ? 'border-ink ring-2 ring-ink ring-offset-2 ring-offset-background'
-                            : 'border-line',
-                        )}
-                        style={{ backgroundColor: c.hex, color: readableOn(c.hex) }}
-                      />
-                    </li>
-                  ))}
-                </ul>
+              <div
+                role="radiogroup"
+                aria-label={t('visualizer.tap')}
+                className="grid grid-cols-3 gap-2"
+              >
+                {modes.map(({ key, icon: Icon, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === key}
+                    onClick={() => setMode(key)}
+                    className={cn(
+                      'inline-flex h-tap items-center justify-center gap-2 rounded-md border px-3 text-label',
+                      mode === key ? 'border-transparent bg-brand-soft text-ink' : 'border-line',
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" onClick={undo} disabled={!canUndo}>
+                  <Undo2 />
+                  {t('visualizer.undo')}
+                </Button>
+                <Button type="button" variant="outline" onClick={reset} disabled={!hasMask}>
+                  <RotateCcw />
+                  {t('visualizer.reset')}
+                </Button>
+              </div>
+
+              {mode === 'tap' && engine === 'quick' && (
+                <label className="flex flex-col gap-1 text-label">
+                  {t('visualizer.tolerance')}
+                  <input
+                    type="range"
+                    min={5}
+                    max={80}
+                    value={tolerance}
+                    onChange={(e) => setTolerance(Number(e.target.value))}
+                    className="w-full accent-[var(--brand-text)]"
+                  />
+                </label>
               )}
-            </section>
 
-            <p className="text-caption text-muted-foreground">{t('visualizer.disclaimer')}</p>
-            {error && (
-              <p
-                role="alert"
-                className="rounded-md bg-danger-soft px-4 py-3 text-body-sm text-danger"
-              >
-                {error}
-              </p>
-            )}
-            <div className="sticky bottom-0 -mx-4 flex gap-3 border-t border-line bg-background px-4 py-3">
-              <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>
-                {tc('back')}
-              </Button>
-              <Button
-                type="button"
-                className="flex-1"
-                onClick={() => void finish()}
-                disabled={!hasMask || !color || busy}
-              >
-                {t('visualizer.useThis')}
-              </Button>
+              {engine === 'smart' && (smart.state === 'loading' || smart.state === 'analyzing') && (
+                <Button type="button" variant="outline" className="self-start" onClick={useQuick}>
+                  {t('visualizer.smart.useQuick')}
+                </Button>
+              )}
+              {engine === 'quick' && segmenterSupported() && smart.state !== 'failed' && (
+                <Button type="button" variant="ghost" className="self-start" onClick={useSmart}>
+                  {t('visualizer.smart.useSmart')}
+                </Button>
+              )}
+
+              <p className="text-caption text-muted-foreground">{t('visualizer.disclaimer')}</p>
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-md bg-danger-soft px-4 py-3 text-body-sm text-danger"
+                >
+                  {error}
+                </p>
+              )}
+            </div>
+            <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-background px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <section aria-label={t('visualizer.color')} className="flex flex-col gap-2">
+                <p className="text-label">
+                  {t('visualizer.color')}
+                  {color && (
+                    <span className="ml-2 font-normal text-muted-foreground">
+                      {[color.name, color.code].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
+                </p>
+                {colors.length === 0 ? (
+                  <p className="text-body-sm text-muted-foreground">{t('colors.none')}</p>
+                ) : (
+                  <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 py-1.5">
+                    {colors.map((c) => (
+                      <li key={c.id} className="shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setColorId(c.id)}
+                          aria-pressed={c.id === colorId}
+                          aria-label={[c.name, c.code].filter(Boolean).join(' ')}
+                          className={cn(
+                            'size-12 rounded-md border-2 text-caption',
+                            c.id === colorId
+                              ? 'border-ink ring-2 ring-ink ring-offset-2 ring-offset-background'
+                              : 'border-line',
+                          )}
+                          style={{ backgroundColor: c.hex, color: readableOn(c.hex) }}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  disabled={!hasMask}
+                  onPointerDown={() => setComparing(true)}
+                  onPointerUp={() => setComparing(false)}
+                  onPointerLeave={() => setComparing(false)}
+                  onPointerCancel={() => setComparing(false)}
+                >
+                  {t('visualizer.hold')}
+                </Button>
+                <Button
+                  type="button"
+                  className="flex-1"
+                  onClick={() => void finish()}
+                  disabled={!hasMask || !color || busy}
+                >
+                  {t('visualizer.useThis')}
+                </Button>
+              </div>
             </div>
           </>
         )}

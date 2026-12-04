@@ -1,5 +1,5 @@
 {
-  "appName": "Sebut Harga Mengecat",
+  "appName": "PaintMan",
   "loading": "Memuatkan…",
   "back": "Kembali",
   "next": "Seterusnya",
@@ -19,12 +19,17 @@
     "home": "Pergi ke halaman utama"
   },
   "home": {
-    "headline": "Lihat dinding anda dalam warna baharu sebelum mengecat",
-    "sub": "Cuba warna kami pada gambar bilik anda sendiri, kemudian hantar permintaan melalui WhatsApp untuk sebut harga percuma.",
-    "cta": "Mulakan permintaan sebut harga",
-    "step1": "Beritahu kami apa yang ingin dicat",
-    "step2": "Pilih warna dan lihat pratonton pada dinding anda",
-    "step3": "Hantar permintaan kepada kami melalui WhatsApp",
+    "headline": "Lihat pada dinding anda dahulu.",
+    "wallHint": "Ketik tompok warna untuk mengecat dinding ini.",
+    "sample": "Contoh warna",
+    "facts": "Lebih 20 tahun · Seluruh Malaysia",
+    "cta": "Cuba warna pada dinding saya",
+    "howTitle": "Cara ia berfungsi",
+    "step1": "Beritahu kami apa yang perlu dicat",
+    "step2": "Pilih warna dan cuba pada gambar dinding anda",
+    "step3": "Hantar kepada kami melalui WhatsApp untuk sebut harga",
+    "promiseTitle": "Teliti, bersih dan menepati masa",
+    "promise": "Lebih 20 tahun pengalaman mengecat. Kerja yang teliti dan bersih, disiapkan dengan cepat dan boleh dipercayai, di seluruh Malaysia.",
     "privacy": "Notis privasi"
   },
   "pwa": {

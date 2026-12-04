@@ -8,6 +8,9 @@ const testEnv = {
     process.env.TEST_DATABASE_URL ?? 'postgres://painting:painting@localhost:5432/painting_test',
   SITE_URL: 'http://localhost:5173',
   TURNSTILE_SECRET_KEY: '',
+  TURNSTILE_SITE_KEY: '',
+  // Blank so a developer's .env can't leak into the tests (or send real email).
+  RESEND_API_KEY: '',
   RETENTION_DAYS: '365',
   VAPID_PUBLIC_KEY: '',
   VAPID_PRIVATE_KEY: '',

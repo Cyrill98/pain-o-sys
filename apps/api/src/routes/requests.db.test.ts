@@ -25,7 +25,7 @@ describe('public settings', () => {
   it('shares the business name, whether WhatsApp is ready, and the spam-check site key', async () => {
     const res = await request(app).get('/api/settings/public').expect(200);
     expect(res.body).toEqual({
-      businessName: 'Painting Services',
+      businessName: 'PaintMan',
       whatsappReady: false,
       turnstileSiteKey: null, // not configured in tests
     });
@@ -57,6 +57,25 @@ describe('guest request flow', () => {
     const detail = await admin.get(`/api/admin/requests/${res.body.id}`).expect(200);
     expect(detail.body.whatsappOpened).toBe(true);
     expect(detail.body.areas[0].originalPhotoId).toBe(photo);
+  });
+
+  it('keeps a rough size range, unless an exact size was given', async () => {
+    const admin = await signedInAgent(app);
+    const res = await post('/api/requests')
+      .send(
+        requestBody([
+          { areaType: 'living_room', sizeRange: '100_300' },
+          { areaType: 'bedroom', sizeRange: '100_300', sizeSqft: 120 },
+        ]),
+      )
+      .expect(201);
+    expect(res.body.message).toContain('100–300 sqft');
+
+    const detail = await admin.get(`/api/admin/requests/${res.body.id}`).expect(200);
+    expect(detail.body.areas).toMatchObject([
+      { sizeRange: '100_300', sizeSqft: null },
+      { sizeRange: null, sizeSqft: 120 },
+    ]);
   });
 
   it('rejects non-images, bad phone numbers and a missing consent', async () => {

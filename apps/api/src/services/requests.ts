@@ -92,6 +92,8 @@ export async function createRequest(
         label: a.label || null,
         exterior: a.exterior,
         sizeSqft: a.sizeSqft ?? null,
+        // A measured size wins over a rough range.
+        sizeRange: a.sizeSqft ? null : (a.sizeRange ?? null),
         condition: a.condition,
         furnished: a.furnished,
         colorId: color?.id ?? null,
@@ -219,6 +221,7 @@ export async function getRequest(id: string): Promise<AdminRequest | null> {
       label: a.label,
       exterior: a.exterior,
       sizeSqft: a.sizeSqft,
+      sizeRange: a.sizeRange,
       condition: a.condition,
       furnished: a.furnished,
       colorName: a.colorName,

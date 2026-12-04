@@ -17,6 +17,7 @@ import {
 import {
   AREA_CONDITIONS,
   AREA_TYPES,
+  SIZE_RANGES,
   COLOR_FAMILIES,
   COLOR_FINISHES,
   LANGUAGES,
@@ -24,6 +25,7 @@ import {
   REQUEST_STATUSES,
   type AreaCondition,
   type AreaType,
+  type SizeRange,
   type ColorFamily,
   type ColorFinish,
   type Language,
@@ -47,7 +49,7 @@ export const settings = pgTable(
   'settings',
   {
     id: integer('id').primaryKey().default(1),
-    businessName: text('business_name').notNull().default('Painting Services'),
+    businessName: text('business_name').notNull().default('PaintMan'),
     /** E.164 WhatsApp number that receives quote requests; empty = not set up yet. */
     whatsappNumber: text('whatsapp_number').notNull().default(''),
   },
@@ -123,6 +125,7 @@ export const requestAreas = pgTable(
     label: text('label'),
     exterior: boolean('exterior').notNull().default(false),
     sizeSqft: integer('size_sqft'),
+    sizeRange: text('size_range').$type<SizeRange>(),
     condition: text('condition').$type<AreaCondition>().notNull().default('good'),
     furnished: boolean('furnished').notNull().default(false),
     /** Kept if the color is later removed from the catalog; the snapshot below stays. */
@@ -136,6 +139,7 @@ export const requestAreas = pgTable(
   (t) => [
     index('request_areas_request_idx').on(t.requestId),
     check('request_areas_area_type', sql`${t.areaType} in (${inList(AREA_TYPES)})`),
+    check('request_areas_size_range', sql`${t.sizeRange} in (${inList(SIZE_RANGES)})`),
     check('request_areas_condition', sql`${t.condition} in (${inList(AREA_CONDITIONS)})`),
   ],
 );

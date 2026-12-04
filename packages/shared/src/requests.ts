@@ -5,6 +5,7 @@ import {
   LANGUAGES,
   PROPERTY_TYPES,
   REQUEST_STATUSES,
+  SIZE_RANGES,
 } from './constants.js';
 
 export const NAME_MAX = 80;
@@ -19,6 +20,7 @@ export const requestAreaInputSchema = z.object({
   label: z.string().trim().max(60).optional(),
   exterior: z.boolean().default(false),
   sizeSqft: z.number().int().min(1).max(200_000).optional(),
+  sizeRange: z.enum(SIZE_RANGES).optional(),
   condition: z.enum(AREA_CONDITIONS).default('good'),
   furnished: z.boolean().default(false),
   colorId: uuid.nullable().default(null),
@@ -66,6 +68,7 @@ export const adminAreaSchema = z.object({
   label: z.string().nullable(),
   exterior: z.boolean(),
   sizeSqft: z.number().nullable(),
+  sizeRange: z.enum(SIZE_RANGES).nullable(),
   condition: z.enum(AREA_CONDITIONS),
   furnished: z.boolean(),
   /** Snapshot of the chosen color at request time (the catalog may change later). */

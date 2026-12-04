@@ -17,6 +17,7 @@ const base: MessageInput = {
       label: null,
       exterior: false,
       sizeSqft: 300,
+      sizeRange: null,
       condition: 'good',
       furnished: true,
       colorName: 'Sea Salt',
@@ -28,6 +29,7 @@ const base: MessageInput = {
       label: 'Front fence',
       exterior: true,
       sizeSqft: null,
+      sizeRange: '100_300',
       condition: 'peeling',
       furnished: false,
       colorName: null,
@@ -47,7 +49,7 @@ describe('buildWhatsappMessage', () => {
       '1. Living room / main area · 300 sqft · interior · good condition · furnished',
     );
     expect(m).toContain('Color: Sea Salt (SW 6204) #D4DCD4');
-    expect(m).toContain('2. Front fence · exterior · peeling or damp');
+    expect(m).toContain('2. Front fence · 100–300 sqft · exterior · peeling or damp');
     expect(m).toContain('Color: no color chosen yet');
     expect(m).toContain('Notes: Dog at home');
     expect(m.trimEnd().endsWith(base.detailUrl)).toBe(true);

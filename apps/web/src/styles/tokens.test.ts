@@ -6,7 +6,7 @@ import tokens from './tokens.json';
 // Read from disk: Vitest doesn't process CSS imports.
 const css = readFileSync(path.resolve(import.meta.dirname, '../index.css'), 'utf8');
 
-// Tenang names that are exposed under a different CSS name (see the note in index.css).
+// Token names that are exposed under a different CSS name (see the note in index.css).
 const CSS_NAME: Record<string, string> = {
   accent: 'clay',
   'on-accent': 'on-clay',
@@ -22,22 +22,18 @@ function declarations(block: string) {
   return vars;
 }
 
-const lightBlock = css.match(/\/\* ── Raw Tenang colours[\s\S]*?:root\s*{([\s\S]*?)\n}/)?.[1] ?? '';
-const darkBlock =
-  css.match(/@media \(prefers-color-scheme: dark\)\s*{\s*:root\s*{([\s\S]*?)\n {2}}/)?.[1] ?? '';
+const lightBlock = css.match(/\/\* ── Raw colours[\s\S]*?:root\s*{([\s\S]*?)\n}/)?.[1] ?? '';
 const themeBlock = css.match(/@theme inline\s*{([\s\S]*?)\n}/)?.[1] ?? '';
 
 describe('index.css matches tokens.json', () => {
   const light = declarations(lightBlock);
-  const dark = declarations(darkBlock);
   const theme = declarations(themeBlock);
 
   it.each(tokens.color.tokens.map((t) => [t.name, t.value] as const))(
-    'colour %s (light + dark)',
+    'colour %s',
     (name, value) => {
       const cssName = CSS_NAME[name] ?? name;
       expect(light[cssName]?.toLowerCase(), `light --${cssName}`).toBe(value.light.toLowerCase());
-      expect(dark[cssName]?.toLowerCase(), `dark --${cssName}`).toBe(value.dark.toLowerCase());
     },
   );
 

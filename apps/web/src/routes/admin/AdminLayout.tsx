@@ -51,7 +51,7 @@ export function AdminLayout() {
                   end={link.end}
                   className={({ isActive }) =>
                     cn(
-                      'inline-flex h-10 items-center rounded-full px-4 text-label whitespace-nowrap transition-colors',
+                      'inline-flex h-10 items-center rounded-md px-4 text-label whitespace-nowrap transition-colors',
                       isActive
                         ? 'bg-brand-soft text-ink'
                         : 'text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -62,7 +62,7 @@ export function AdminLayout() {
                   {'badge' in link && link.badge ? (
                     <span
                       aria-label={t('nav.newBadge', { count: link.badge })}
-                      className="ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-clay px-1.5 text-caption text-on-clay"
+                      className="ml-2 inline-flex min-w-6 items-center justify-center rounded-md bg-clay px-1.5 text-caption text-on-clay"
                     >
                       {link.badge}
                     </span>

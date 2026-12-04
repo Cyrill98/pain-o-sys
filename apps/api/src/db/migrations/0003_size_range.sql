@@ -1,0 +1,2 @@
+ALTER TABLE "request_areas" ADD COLUMN "size_range" text;--> statement-breakpoint
+ALTER TABLE "request_areas" ADD CONSTRAINT "request_areas_size_range" CHECK ("request_areas"."size_range" in ('under_100', '100_300', '300_600', '600_1000', 'over_1000'));

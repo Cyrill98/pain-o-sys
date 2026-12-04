@@ -1,5 +1,5 @@
 {
-  "appName": "Painting Quote",
+  "appName": "PaintMan",
   "loading": "Loading…",
   "back": "Back",
   "next": "Next",
@@ -19,12 +19,17 @@
     "home": "Go to the home page"
   },
   "home": {
-    "headline": "See your walls in a new color before you paint",
-    "sub": "Try our colors on a photo of your own room, then send us your request on WhatsApp for a free quote.",
-    "cta": "Start my quote request",
-    "step1": "Tell us what you want painted",
-    "step2": "Pick colors and preview them on your wall",
-    "step3": "Send the request to us on WhatsApp",
+    "headline": "See it on your wall first.",
+    "wallHint": "Tap a patch to paint this wall.",
+    "sample": "Sample colors",
+    "facts": "Over 20 years · All of Malaysia",
+    "cta": "Try colors on my wall",
+    "howTitle": "How it works",
+    "step1": "Tell us what needs painting",
+    "step2": "Pick colors and try them on a photo of your wall",
+    "step3": "Send it to us on WhatsApp for your quote",
+    "promiseTitle": "Careful, clean and on time",
+    "promise": "Over 20 years of painting. Careful, clean work that is done quickly and reliably, anywhere in Malaysia.",
     "privacy": "Privacy notice"
   },
   "pwa": {

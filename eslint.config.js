@@ -15,6 +15,9 @@ export default tseslint.config(
       // AI-agent skill files (third-party), not app code
       '**/.agents/**',
       '**/.claude/**',
+      // Installed design tooling and its working files
+      '**/.github/**',
+      '**/.impeccable/**',
       // Downloaded model and runtime files (see apps/web/scripts/fetch-models.mjs)
       '**/public/ort/**',
       '**/public/models/**',
