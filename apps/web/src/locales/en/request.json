@@ -144,8 +144,8 @@
     "phoneHelp": "We'll reply to this number.",
     "town": "Town / area",
     "address": "Address (optional)",
-    "dates": "Preferred site-visit dates",
-    "datesHelp": "e.g. weekends, or 15–20 Dec after 2pm",
+    "dates": "Preferred site visit (optional)",
+    "datesHelp": "A preference, not a confirmed booking.",
     "notes": "Anything else we should know?",
     "consent": "I agree that my details and photos are sent to the painter to prepare a quote.",
     "privacy": "Read the privacy notice",
@@ -161,8 +161,11 @@
       "phone": "Enter a valid phone number, for example 012-345 6789.",
       "consent": "Tick the box so we can use your details for the quote.",
       "check": "Complete the security check above.",
-      "summary": "Please fix the highlighted fields to send your request."
-    }
+      "summary": "Please fix the highlighted fields to send your request.",
+      "visit": "Choose today or a later date."
+    },
+    "visitDate": "Date",
+    "visitTime": "Time"
   },
   "sent": {
     "title": "Almost done!",

@@ -38,6 +38,7 @@ import {
 } from '@/lib/public-api';
 import { repaint } from '@/lib/repaint';
 import { cn } from '@/lib/utils';
+import { formatVisit, today } from '@/lib/visit';
 
 type Step = 'property' | 'areas' | 'details' | 'contact' | 'sent';
 const FORM_STEPS: Step[] = ['property', 'areas', 'details', 'contact'];
@@ -59,7 +60,15 @@ interface AreaDraft {
   mask: Uint8Array | null;
 }
 
-const EMPTY_CONTACT = { name: '', phone: '', town: '', address: '', dates: '', notes: '' };
+const EMPTY_CONTACT = {
+  name: '',
+  phone: '',
+  town: '',
+  address: '',
+  visitDate: '',
+  visitTime: '',
+  notes: '',
+};
 
 interface Draft {
   property: PropertyType | null;
@@ -68,10 +77,11 @@ interface Draft {
   consent: boolean;
 }
 
-type FieldKey = 'name' | 'phone' | 'consent' | 'check';
+type FieldKey = 'name' | 'phone' | 'visit' | 'consent' | 'check';
 const FIELD_IDS: Record<FieldKey, string> = {
   name: 'c-name',
   phone: 'c-phone',
+  visit: 'c-visit-date',
   consent: 'c-consent',
   check: 'c-check',
 };
@@ -167,7 +177,8 @@ export function Request() {
             return { ...a, sizeChoice, snapshotUrl: url };
           }),
         );
-        setContact(draft.contact);
+        // Older drafts may lack newer fields.
+        setContact({ ...EMPTY_CONTACT, ...draft.contact });
         setConsent(draft.consent);
       }
       setRestored(true);
@@ -268,6 +279,7 @@ export function Request() {
     if (!contact.name.trim()) found.name = t('contact.errors.name');
     const phone = phoneError();
     if (phone) found.phone = phone;
+    if (contact.visitDate && contact.visitDate < today()) found.visit = t('contact.errors.visit');
     if (!consent) found.consent = t('contact.errors.consent');
     if (needsToken && !token) found.check = t('contact.errors.check');
     return found;
@@ -303,7 +315,7 @@ export function Request() {
         phone: contact.phone,
         town: contact.town,
         address: contact.address,
-        preferredDates: contact.dates,
+        preferredDates: formatVisit(contact.visitDate, contact.visitTime, lang),
         notes: contact.notes,
         propertyType: property,
         lang,
@@ -763,14 +775,44 @@ export function Request() {
                 onChange={(e) => setContact({ ...contact, address: e.target.value })}
               />
             </Field>
-            <Field label={t('contact.dates')} hint={t('contact.datesHelp')} htmlFor="c-dates">
-              <Input
-                id="c-dates"
-                maxLength={200}
-                value={contact.dates}
-                onChange={(e) => setContact({ ...contact, dates: e.target.value })}
-              />
-            </Field>
+            <fieldset className="flex flex-col gap-3">
+              <legend className="mb-3 text-label">{t('contact.dates')}</legend>
+              <div className="flex flex-wrap items-start gap-3">
+                <div className="min-w-44 flex-1">
+                  <Field
+                    label={t('contact.visitDate')}
+                    htmlFor="c-visit-date"
+                    error={fieldErrors.visit}
+                  >
+                    <Input
+                      id="c-visit-date"
+                      type="date"
+                      min={today()}
+                      value={contact.visitDate}
+                      aria-invalid={Boolean(fieldErrors.visit)}
+                      aria-describedby={fieldErrors.visit ? 'c-visit-date-error' : undefined}
+                      onChange={(e) => {
+                        setContact({ ...contact, visitDate: e.target.value });
+                        clearError('visit');
+                      }}
+                    />
+                  </Field>
+                </div>
+                <div className="min-w-36 flex-1">
+                  <Field label={t('contact.visitTime')} htmlFor="c-visit-time">
+                    <Input
+                      id="c-visit-time"
+                      type="time"
+                      step={900}
+                      disabled={!contact.visitDate}
+                      value={contact.visitTime}
+                      onChange={(e) => setContact({ ...contact, visitTime: e.target.value })}
+                    />
+                  </Field>
+                </div>
+              </div>
+              <p className="text-caption text-muted-foreground">{t('contact.datesHelp')}</p>
+            </fieldset>
             <Field label={t('contact.notes')} htmlFor="c-notes">
               <Textarea
                 id="c-notes"

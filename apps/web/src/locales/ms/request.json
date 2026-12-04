@@ -144,8 +144,8 @@
     "phoneHelp": "Kami akan membalas ke nombor ini.",
     "town": "Bandar / kawasan",
     "address": "Alamat (pilihan)",
-    "dates": "Tarikh lawatan tapak yang dipilih",
-    "datesHelp": "cth. hujung minggu, atau 15–20 Dis selepas 2 petang",
+    "dates": "Lawatan tapak pilihan (jika ada)",
+    "datesHelp": "Ini pilihan anda, bukan tempahan yang disahkan.",
     "notes": "Ada apa-apa lagi yang perlu kami tahu?",
     "consent": "Saya bersetuju butiran dan gambar saya dihantar kepada tukang cat untuk menyediakan sebut harga.",
     "privacy": "Baca notis privasi",
@@ -161,8 +161,11 @@
       "phone": "Masukkan nombor telefon yang sah, contohnya 012-345 6789.",
       "consent": "Tandakan kotak supaya kami boleh menggunakan butiran anda untuk sebut harga.",
       "check": "Lengkapkan semakan keselamatan di atas.",
-      "summary": "Sila betulkan ruangan yang ditanda untuk menghantar permintaan."
-    }
+      "summary": "Sila betulkan ruangan yang ditanda untuk menghantar permintaan.",
+      "visit": "Pilih hari ini atau tarikh selepasnya."
+    },
+    "visitDate": "Tarikh",
+    "visitTime": "Masa"
   },
   "sent": {
     "title": "Hampir siap!",
