@@ -1,16 +1,23 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-/** Native <select> styled like <Input>. */
+/** Native <select> styled like <Input>, with its own arrow so it sits inside the padding. */
 export function Select({ className, ...props }: ComponentProps<'select'>) {
   return (
-    <select
-      className={cn(
-        'h-tap w-full rounded-md border border-input bg-card px-4 text-body text-foreground',
-        className,
-      )}
-      {...props}
-    />
+    <div className="relative w-full">
+      <select
+        className={cn(
+          'h-tap w-full appearance-none rounded-md border border-input bg-card pr-11 pl-4 text-body text-foreground',
+          className,
+        )}
+        {...props}
+      />
+      <ChevronDown
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+      />
+    </div>
   );
 }
 
