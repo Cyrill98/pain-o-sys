@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T04:28:42.585910+00:00",
+  "title": "Design System: PaintMan",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Deep Ink",
+        "canonical": "#14202b",
+        "tonalRamp": [
+          "oklch(15% 0.013 247)",
+          "oklch(26% 0.017 247)",
+          "oklch(38% 0.021 247)",
+          "oklch(49% 0.025 247)",
+          "oklch(61% 0.025 247)",
+          "oklch(72% 0.021 247)",
+          "oklch(84% 0.017 247)",
+          "oklch(95% 0.013 247)"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "masking-tape": {
+        "role": "secondary",
+        "displayName": "Masking Tape",
+        "canonical": "#e3cf8a",
+        "tonalRamp": [
+          "oklch(15% 0.042 94)",
+          "oklch(26% 0.056 94)",
+          "oklch(38% 0.070 94)",
+          "oklch(49% 0.084 94)",
+          "oklch(61% 0.084 94)",
+          "oklch(72% 0.070 94)",
+          "oklch(84% 0.056 94)",
+          "oklch(95% 0.042 94)"
+        ]
+      },
+      "tape-tint": {
+        "role": "secondary",
+        "displayName": "Pale Tape",
+        "canonical": "#f0e4b8",
+        "tonalRamp": [
+          "oklch(15% 0.027 95)",
+          "oklch(26% 0.036 95)",
+          "oklch(38% 0.045 95)",
+          "oklch(49% 0.054 95)",
+          "oklch(61% 0.054 95)",
+          "oklch(72% 0.045 95)",
+          "oklch(84% 0.036 95)",
+          "oklch(95% 0.027 95)"
+        ]
+      },
+      "tape-wash": {
+        "role": "secondary",
+        "displayName": "Tape Wash",
+        "canonical": "#f3eacb",
+        "tonalRamp": [
+          "oklch(15% 0.020 94)",
+          "oklch(26% 0.026 94)",
+          "oklch(38% 0.032 94)",
+          "oklch(49% 0.039 94)",
+          "oklch(61% 0.039 94)",
+          "oklch(72% 0.032 94)",
+          "oklch(84% 0.026 94)",
+          "oklch(95% 0.020 94)"
+        ]
+      },
+      "tape-text": {
+        "role": "secondary",
+        "displayName": "Tape Shadow Brown",
+        "canonical": "#6b5400",
+        "tonalRamp": [
+          "oklch(15% 0.044 90)",
+          "oklch(26% 0.058 90)",
+          "oklch(38% 0.072 90)",
+          "oklch(49% 0.086 90)",
+          "oklch(61% 0.086 90)",
+          "oklch(72% 0.072 90)",
+          "oklch(84% 0.058 90)",
+          "oklch(95% 0.044 90)"
+        ]
+      },
+      "plaster": {
+        "role": "neutral",
+        "displayName": "Plaster Grey",
+        "canonical": "#e5e7e3",
+        "tonalRamp": [
+          "oklch(15% 0.003 129)",
+          "oklch(26% 0.004 129)",
+          "oklch(38% 0.004 129)",
+          "oklch(49% 0.005 129)",
+          "oklch(61% 0.005 129)",
+          "oklch(72% 0.004 129)",
+          "oklch(84% 0.004 129)",
+          "oklch(95% 0.003 129)"
+        ]
+      },
+      "plaster-recess": {
+        "role": "neutral",
+        "displayName": "Recessed Plaster",
+        "canonical": "#d9dcd7",
+        "tonalRamp": [
+          "oklch(15% 0.003 132)",
+          "oklch(26% 0.005 132)",
+          "oklch(38% 0.006 132)",
+          "oklch(49% 0.007 132)",
+          "oklch(61% 0.007 132)",
+          "oklch(72% 0.006 132)",
+          "oklch(84% 0.005 132)",
+          "oklch(95% 0.003 132)"
+        ]
+      },
+      "bare-wall": {
+        "role": "neutral",
+        "displayName": "Unpainted Wall",
+        "canonical": "#cbcfc9",
+        "tonalRamp": [
+          "oklch(15% 0.004 135)",
+          "oklch(26% 0.006 135)",
+          "oklch(38% 0.007 135)",
+          "oklch(49% 0.009 135)",
+          "oklch(61% 0.009 135)",
+          "oklch(72% 0.007 135)",
+          "oklch(84% 0.006 135)",
+          "oklch(95% 0.004 135)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Primed White",
+        "canonical": "#f7f8f5",
+        "tonalRamp": [
+          "oklch(15% 0.002 122)",
+          "oklch(26% 0.003 122)",
+          "oklch(38% 0.003 122)",
+          "oklch(49% 0.004 122)",
+          "oklch(61% 0.004 122)",
+          "oklch(72% 0.003 122)",
+          "oklch(84% 0.003 122)",
+          "oklch(95% 0.002 122)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Thinned Ink",
+        "canonical": "#45515b",
+        "tonalRamp": [
+          "oklch(15% 0.011 243)",
+          "oklch(26% 0.014 243)",
+          "oklch(38% 0.017 243)",
+          "oklch(49% 0.021 243)",
+          "oklch(61% 0.021 243)",
+          "oklch(72% 0.017 243)",
+          "oklch(84% 0.014 243)",
+          "oklch(95% 0.011 243)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline Grey",
+        "canonical": "#c3c8c1",
+        "tonalRamp": [
+          "oklch(15% 0.005 137)",
+          "oklch(26% 0.007 137)",
+          "oklch(38% 0.009 137)",
+          "oklch(49% 0.010 137)",
+          "oklch(61% 0.010 137)",
+          "oklch(72% 0.009 137)",
+          "oklch(84% 0.007 137)",
+          "oklch(95% 0.005 137)"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Control Grey",
+        "canonical": "#6f7872",
+        "tonalRamp": [
+          "oklch(15% 0.007 157)",
+          "oklch(26% 0.009 157)",
+          "oklch(38% 0.011 157)",
+          "oklch(49% 0.013 157)",
+          "oklch(61% 0.013 157)",
+          "oklch(72% 0.011 157)",
+          "oklch(84% 0.009 157)",
+          "oklch(95% 0.007 157)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "canonical": "#a12b1f",
+        "tonalRamp": [
+          "oklch(15% 0.073 30)",
+          "oklch(26% 0.097 30)",
+          "oklch(38% 0.121 30)",
+          "oklch(49% 0.144 30)",
+          "oklch(61% 0.144 30)",
+          "oklch(72% 0.121 30)",
+          "oklch(84% 0.097 30)",
+          "oklch(95% 0.073 30)"
+        ]
+      },
+      "danger-soft": {
+        "role": "tertiary",
+        "displayName": "Error Wash",
+        "canonical": "#f6dcd7",
+        "tonalRamp": [
+          "oklch(15% 0.014 31)",
+          "oklch(26% 0.018 31)",
+          "oklch(38% 0.023 31)",
+          "oklch(49% 0.027 31)",
+          "oklch(61% 0.027 31)",
+          "oklch(72% 0.023 31)",
+          "oklch(84% 0.018 31)",
+          "oklch(95% 0.014 31)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-hero": {
+        "displayName": "Display Hero",
+        "purpose": "Home headline, desktop."
+      },
+      "display-lg": {
+        "displayName": "Display Lg",
+        "purpose": "Home headline, phone."
+      },
+      "display-md": {
+        "displayName": "Display Md",
+        "purpose": "Screen titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Copy and inputs."
+      },
+      "body-sm": {
+        "displayName": "Body Sm",
+        "purpose": "Hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Labels and chips."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Footnotes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft",
+        "value": "0 1px 2px rgba(20, 32, 43, 0.1), 0 6px 14px rgba(20, 32, 43, 0.12)",
+        "purpose": "Patches, cards, raised panels."
+      },
+      {
+        "name": "tape-contact",
+        "value": "0 1px 2px rgba(20, 32, 43, 0.18)",
+        "purpose": "Tape strips."
+      }
+    ],
+    "motion": [
+      {
+        "name": "roll-down",
+        "value": "620ms cubic-bezier(0.16, 1, 0.3, 1), clip-path inset from top",
+        "purpose": "Paint rolling down the home wall; off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "Main action.",
+      "html": "<button class=\"ds-btn\">Try colors on my wall</button>",
+      "css": ".ds-btn{font-family:Figtree,system-ui,sans-serif;height:48px;padding:0 20px;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;background:#14202b;color:#fff;border:0}.ds-btn:hover{background:rgba(20,32,43,.9)} .ds-btn:focus-visible{outline:3px solid #14202b;outline-offset:2px}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "description": "Secondary action.",
+      "html": "<button class=\"ds-out\">Back</button>",
+      "css": ".ds-out{font-family:Figtree,system-ui,sans-serif;height:48px;padding:0 20px;border-radius:6px;font-size:16px;font-weight:600;cursor:pointer;background:#f7f8f5;color:#14202b;border:1px solid #6f7872}.ds-out:hover{background:#f0e4b8} .ds-out:focus-visible{outline:3px solid #14202b;outline-offset:2px}",
+      "refersTo": "button-outline"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "description": "48px field with 16px text.",
+      "html": "<input class=\"ds-in\" placeholder=\"012-345 6789\">",
+      "css": ".ds-in{font-family:Figtree,system-ui,sans-serif;height:48px;padding:0 16px;font-size:16px;border:1px solid #6f7872;border-radius:6px;background:#f7f8f5;color:#14202b} .ds-in:focus-visible{outline:3px solid #14202b;outline-offset:2px}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "description": "Selected chip takes pale tape.",
+      "html": "<div class=\"ds-chips\"><button aria-pressed=\"true\">All</button><button aria-pressed=\"false\">Blue</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chips button{font-family:Figtree,system-ui,sans-serif;height:36px;padding:0 12px;border-radius:6px;border:1px solid #c3c8c1;background:transparent;color:#45515b;font-size:14px;font-weight:600}.ds-chips button[aria-pressed=true]{background:#f0e4b8;border-color:transparent;color:#14202b}.ds-chips button:focus-visible{outline:3px solid #14202b;outline-offset:2px}",
+      "refersTo": "chip-selected"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "description": "Primed-white surface.",
+      "html": "<div class=\"ds-card\"><strong>Living room</strong><span>A rough guess is fine.</span></div>",
+      "css": ".ds-card{font-family:Figtree,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;padding:16px;background:#f7f8f5;color:#14202b;border:1px solid #c3c8c1;border-radius:8px;box-shadow:0 1px 2px rgba(20,32,43,.1),0 6px 14px rgba(20,32,43,.12)}",
+      "refersTo": "card"
+    },
+    {
+      "name": "Language Switch",
+      "kind": "nav",
+      "description": "EN | BM segmented control.",
+      "html": "<div class=\"ds-lang\"><button aria-pressed=\"true\">EN</button><button aria-pressed=\"false\">BM</button></div>",
+      "css": ".ds-lang{display:inline-flex;height:48px;padding:4px;background:#d9dcd7;border-radius:6px;box-sizing:border-box}.ds-lang button{font-family:Figtree,system-ui,sans-serif;min-width:48px;border:0;border-radius:6px;background:transparent;color:#45515b;font-size:14px;font-weight:600}.ds-lang button[aria-pressed=true]{background:#14202b;color:#fff}.ds-lang button:focus-visible{outline:3px solid #14202b;outline-offset:2px}"
+    },
+    {
+      "name": "Taped Paint Patch",
+      "kind": "custom",
+      "description": "Paint sample held by masking tape.",
+      "html": "<div class=\"ds-patch\"><button>Sage</button><span></span></div>",
+      "css": ".ds-patch{position:relative;width:160px;margin-top:12px;transform:rotate(-3deg)}.ds-patch button{font-family:Figtree,system-ui,sans-serif;display:flex;align-items:flex-end;width:100%;height:128px;padding:8px;border:2px solid #fff;border-radius:3px;background:#8FA58B;color:#14202b;font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(20,32,43,.1),0 6px 14px rgba(20,32,43,.12);transition:transform .15s}.ds-patch button:active{transform:scale(.97)}.ds-patch button:focus-visible{outline:3px solid #14202b;outline-offset:3px}.ds-patch span{position:absolute;top:-10px;left:34%;width:64px;height:22px;background:rgba(227,207,138,.82);box-shadow:0 1px 2px rgba(20,32,43,.18);transform:translateX(-50%) rotate(-6deg);pointer-events:none}",
+      "refersTo": "paint-patch"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Test Patch",
+    "overview": "The screen is a wall you can paint before you ask for a price. The ground is a cool plaster grey, type is deep ink, and the only warm material in the interface is masking tape. Colour with real chroma belongs to the paint itself: flat rectangular patches in the painter's own list, a wall that takes whichever one is tapped, and the client's own photo.\n\nThe home surface carries the world at full strength. The request flow and admin are working screens and inherit it quietly: same ground, same ink, same nearly square corners, with tape reduced to a selected and status tint. The theme is light only, because clients judge paint colours on it.",
+    "keyCharacteristics": [
+      "Cool plaster grey ground, deep ink type, solid ink primary actions.",
+      "Paint appears as flat rectangles, never gradients or glazes.",
+      "Nearly square corners, like cut tape and paint patches.",
+      "One soft shadow; one authored motion, the colour rolling down the wall.",
+      "48px touch height for buttons, inputs and primary choices.",
+      "Light theme only; English and Bahasa Melayu share every layout."
+    ],
+    "rules": [
+      {
+        "name": "The Paint Is The Colour Rule",
+        "body": "Saturated colour on screen comes from paint: patches, swatches, the painted wall and photos. Interface chrome stays ink, plaster grey and tape.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable On Paint Rule",
+        "body": "Text, focus rings and selection outlines placed on a paint colour are computed from that colour (ink or white by contrast, black if neither reaches 4.5:1), never fixed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Only Rule",
+        "body": "The interface never follows dark mode.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Bricolage Grotesque at 800 is for headlines, screen titles, the business name and step numerals. Figtree carries everything a person reads or operates.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "There is a single soft two-layer shadow. Depth beyond it comes from tonal steps and borders.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do show colour choices as flat rectangles of the real paint value with its name.",
+      "Do keep buttons, inputs and primary choices at least 48px tall.",
+      "Do compute text colour over any paint value.",
+      "Do mark selection with the pale tape fill on chips and segments, and with an ink border plus 2px ink ring on tiles and swatches.",
+      "Do keep the 3px focus outline with 2px offset on every focusable element.",
+      "Do disable the roll-down animation under reduced motion.",
+      "Do say that on-screen colour is a preview only."
+    ],
+    "donts": [
+      "Don't add a dark theme.",
+      "Don't tint chrome with a decorative accent that competes with the swatches.",
+      "Don't put gradients, glazes or texture over a paint colour.",
+      "Don't use pill-shaped buttons, chips or badges; the full round belongs to the switch.",
+      "Don't use hard offset shadows.",
+      "Don't use stock interior photos or invented job photos as the painter's work.",
+      "Don't add a second authored animation that competes with the paint roll."
+    ]
+  }
+}
