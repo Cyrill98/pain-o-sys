@@ -128,6 +128,7 @@ The app refuses to start in production if `SESSION_SECRET`, `SITE_URL` (https), 
 
 - **Railway or Fly.io:** build the same `Dockerfile`, attach a persistent volume and set `UPLOAD_DIR` to its path, attach a PostgreSQL database, and set the variables above. The container fixes the ownership of the photo folder itself, so a root-owned volume is fine. Choose a Singapore region.
 - **Your own server:** `docker compose up -d db` for the database, then `docker run` the image with the variables above and a volume, behind a reverse proxy that provides HTTPS.
+- **Raspberry Pi:** a ready-made Compose setup with backups is in [RASPBERRY_PI.md](RASPBERRY_PI.md).
 
 ## Public repository note
 

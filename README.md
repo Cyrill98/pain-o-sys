@@ -86,6 +86,8 @@ Guest photos (the original and the recolored preview) are stored on disk in `UPL
 
 Step-by-step guide for Render (Singapore) using the `render.yaml` Blueprint: [docs/DEPLOY.md](docs/DEPLOY.md). It is one Docker image (Express serves the API and the built PWA, and applies migrations on start), a PostgreSQL database and a disk for photos. CI starts the image against a database on every push.
 
+To host it yourself on a Raspberry Pi instead, see [docs/RASPBERRY_PI.md](docs/RASPBERRY_PI.md).
+
 ## Still to do before real use
 
 - Business name, logo, app icon (`apps/web/public/icon.svg`) and domain.

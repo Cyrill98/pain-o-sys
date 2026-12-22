@@ -1,0 +1,90 @@
+# Production setup for a Raspberry Pi (64-bit). Guide: docs/RASPBERRY_PI.md
+#
+#   docker compose -f docker-compose.pi.yml --env-file .env.pi up -d --build
+#
+# Separate from docker-compose.yml, which is only the local development database.
+
+name: painting-pi
+
+# Keep container logs small so they don't fill or wear out the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: painting
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.pi}
+      POSTGRES_DB: painting
+      TZ: Asia/Kuala_Lumpur
+    # No ports: only the app can reach the database.
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U painting -d painting']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: painting-system:pi
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://painting:${DB_PASSWORD}@db:5432/painting
+      SITE_URL: ${SITE_URL:?set SITE_URL in .env.pi}
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env.pi}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?set TURNSTILE_SECRET_KEY in .env.pi}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?set TURNSTILE_SITE_KEY in .env.pi}
+      UPLOAD_DIR: /data/uploads
+      RETENTION_DAYS: ${RETENTION_DAYS:-365}
+      PORT: '3000'
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      ADMIN_NOTIFY_EMAIL: ${ADMIN_NOTIFY_EMAIL:-}
+      ADMIN_NOTIFY_LANG: ${ADMIN_NOTIFY_LANG:-en}
+    # Reachable from the Pi itself only, for health checks. Visitors come through the tunnel.
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    volumes:
+      - uploads:/data/uploads
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Cloudflare Tunnel: public HTTPS without opening any port on the home router.
+  # Its public hostname must point to http://app:3000.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    logging: *logging
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env.pi}
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  uploads:
