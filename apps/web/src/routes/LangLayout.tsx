@@ -18,8 +18,9 @@ export function LangLayout() {
   }, [lng, i18n]);
 
   useLayoutEffect(() => {
-    const isHome = location.pathname.replace(/\/+$/, '') === `/${lng}`;
-    document.title = isHome && isLanguage(lng) ? SEO[lng].title : t('appName');
+    // Public pages say what the business does (bookmarks, history, tabs); admin pages don't need to.
+    const isAdmin = location.pathname.split('/')[2] === 'admin';
+    document.title = isLanguage(lng) && !isAdmin ? SEO[lng].title : t('appName');
   }, [t, lng, location.pathname]);
 
   if (!isLanguage(lng)) {
