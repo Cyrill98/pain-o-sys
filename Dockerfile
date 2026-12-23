@@ -8,6 +8,10 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 RUN npm ci
+# The wall-selection model (about 33 MB) gets its own cached layer: it is downloaded again only
+# when this script or the dependencies change, not on every code change.
+COPY apps/web/scripts/fetch-models.mjs apps/web/scripts/
+RUN node apps/web/scripts/fetch-models.mjs
 COPY . .
 RUN npm run build
 
