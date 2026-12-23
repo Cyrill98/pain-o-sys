@@ -25,7 +25,7 @@ describe('public settings', () => {
   it('shares the business name, whether WhatsApp is ready, and the spam-check site key', async () => {
     const res = await request(app).get('/api/settings/public').expect(200);
     expect(res.body).toEqual({
-      businessName: 'PaintMan',
+      businessName: 'PakManCat',
       whatsappReady: false,
       turnstileSiteKey: null, // not configured in tests
     });

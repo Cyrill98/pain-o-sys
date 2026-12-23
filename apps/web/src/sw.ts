@@ -68,7 +68,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data?.text() };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title ?? 'PaintMan', {
+    self.registration.showNotification(data.title ?? 'PakManCat', {
       body: data.body,
       icon: '/pwa-192x192.png',
       badge: '/pwa-64x64.png',

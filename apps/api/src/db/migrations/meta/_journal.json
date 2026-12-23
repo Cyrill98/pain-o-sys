@@ -36,6 +36,13 @@
       "when": 1796367333418,
       "tag": "0004_starter_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797991775835,
+      "tag": "0005_pakmancat_name",
+      "breakpoints": true
     }
   ]
 }

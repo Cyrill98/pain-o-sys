@@ -49,7 +49,7 @@ export const settings = pgTable(
   'settings',
   {
     id: integer('id').primaryKey().default(1),
-    businessName: text('business_name').notNull().default('PaintMan'),
+    businessName: text('business_name').notNull().default('PakManCat'),
     /** E.164 WhatsApp number that receives quote requests; empty = not set up yet. */
     whatsappNumber: text('whatsapp_number').notNull().default(''),
   },

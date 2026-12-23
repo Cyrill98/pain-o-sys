@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- PaintMan: a paint patch held on a plaster wall with masking tape -->
+  <!-- PakManCat: a paint patch held on a plaster wall with masking tape -->
   <rect width="512" height="512" rx="56" fill="#e5e7e3"/>
   <rect x="112" y="136" width="288" height="280" rx="6" fill="#14202b" transform="rotate(-3 256 276)"/>
   <rect x="176" y="96" width="160" height="72" fill="#e3cf8a" transform="rotate(4 256 132)"/>

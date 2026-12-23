@@ -30,8 +30,8 @@ export default defineConfig(({ mode }) => {
         // Icons are generated from public/icon.svg (see pwa-assets.config.ts).
         pwaAssets: { config: true, overrideManifestIcons: true },
         manifest: {
-          name: 'PaintMan',
-          short_name: 'PaintMan',
+          name: 'PakManCat',
+          short_name: 'PakManCat',
           description:
             'Try paint colors on your walls and request a quote. / Cuba warna cat pada dinding anda dan minta sebut harga.',
           lang: 'en',

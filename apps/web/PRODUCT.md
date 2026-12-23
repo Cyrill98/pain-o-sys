@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-PaintMan's own quote-request app. A client says what needs painting, previews colors on a photo of their own wall, and sends the request to the painter's WhatsApp. Success is a request that arrives with enough detail and photos to plan a site visit, and that turns into a job.
+PakManCat's own quote-request app. A client says what needs painting, previews colors on a photo of their own wall, and sends the request to the painter's WhatsApp. Success is a request that arrives with enough detail and photos to plan a site visit, and that turns into a job.
 
 ## Positioning
 
@@ -37,7 +37,7 @@ One experienced painter with over 20 years of work, covering all of Malaysia, kn
 
 ## Brand Commitments
 
-- Name: **PaintMan** (chosen by the owner; availability and trademark not checked).
+- Name: **PakManCat** (chosen by the owner; availability and trademark not checked).
 - No logo, van or signboard design, or existing colors.
 - Stated strengths, which may be claimed: over 20 years of experience; careful and clean; fast and reliable. Area served: all of Malaysia.
 

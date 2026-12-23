@@ -1,5 +1,5 @@
 ---
-name: PaintMan
+name: PakManCat
 description: Test Patch. A plaster wall, ink type, and the painter's colours taped up to try.
 colors:
   ink: '#14202b'
@@ -129,7 +129,7 @@ components:
     padding: '8px'
 ---
 
-# Design System: PaintMan
+# Design System: PakManCat
 
 ## Overview
 

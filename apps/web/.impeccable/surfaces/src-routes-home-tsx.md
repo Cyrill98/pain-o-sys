@@ -5,7 +5,7 @@ primary_target: 'src/routes/Home.tsx'
 related_targets: []
 ---
 
-# PaintMan home and app identity
+# PakManCat home and app identity
 
 Scope: whole app identity; first surface is the guest home (Persuade). Request flow and admin are Operate and inherit it quietly.
 Audience: Malaysian homeowners, landlords, shop and office owners on a phone. Action: start a quote request by trying colours on their wall.

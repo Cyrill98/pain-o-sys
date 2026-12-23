@@ -7,7 +7,7 @@
 @source not '../.claude';
 
 /*
- * PaintMan "Test Patch" design tokens — source: ./styles/tokens.json (a test checks they match).
+ * PakManCat "Test Patch" design tokens — source: ./styles/tokens.json (a test checks they match).
  *
  * The screen is a plaster wall, type is ink, selection is masking tape. Light theme only: clients
  * judge paint colours here, so the interface stays neutral and never follows dark mode.
