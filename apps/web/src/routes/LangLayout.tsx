@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SEO } from '@app/shared';
 import { Navigate, Outlet, useLocation, useParams } from 'react-router';
 import { isLanguage, preferredLanguage } from '@/i18n/detect';
 
@@ -17,8 +18,9 @@ export function LangLayout() {
   }, [lng, i18n]);
 
   useLayoutEffect(() => {
-    document.title = t('appName');
-  }, [t, lng]);
+    const isHome = location.pathname.replace(/\/+$/, '') === `/${lng}`;
+    document.title = isHome && isLanguage(lng) ? SEO[lng].title : t('appName');
+  }, [t, lng, location.pathname]);
 
   if (!isLanguage(lng)) {
     // e.g. /admin → /ms/admin for someone who chose Malay

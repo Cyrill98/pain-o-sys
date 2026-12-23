@@ -10,6 +10,7 @@ import { requireAdmin, requireSameOrigin } from './http/middleware.js';
 import { authRouter } from './routes/auth.js';
 import { adminRouter } from './routes/admin.js';
 import { publicRouter } from './routes/public.js';
+import { robots, sitemap, withSeo } from './services/seo.js';
 
 export function createApp() {
   const app = express();
@@ -61,11 +62,22 @@ export function createApp() {
 
   app.use('/api', api);
 
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').send(robots(config.SITE_URL));
+  });
+  app.get('/sitemap.xml', (_req, res) => {
+    res.type('application/xml').send(sitemap(config.SITE_URL));
+  });
+
   // Production: serve the built PWA, falling back to index.html for client-side routes.
   if (config.isProd && fs.existsSync(config.webDistDir)) {
     app.use(express.static(config.webDistDir, { index: false }));
-    app.get('/{*splat}', (_req, res) => {
-      res.sendFile(path.join(config.webDistDir, 'index.html'));
+    const indexHtml = fs.readFileSync(path.join(config.webDistDir, 'index.html'), 'utf8');
+    app.get('/{*splat}', (req, res) => {
+      res
+        .set('Cache-Control', 'no-cache')
+        .type('html')
+        .send(withSeo(indexHtml, req.path, config.SITE_URL));
     });
   }
 

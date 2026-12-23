@@ -17,7 +17,7 @@ PakManCat's own quote-request app. A client says what needs painting, previews c
 
 ## Positioning
 
-One experienced painter with over 20 years of work, covering all of Malaysia, known for careful, clean, and on-time work. Clients can try his actual paint colors on their own wall before asking for a price.
+One experienced painter with over 30 years of work, based in Johor Bahru, known for careful, clean, and on-time work. Clients can try his actual paint colors on their own wall before asking for a price.
 
 ## Operating Context
 
@@ -39,7 +39,7 @@ One experienced painter with over 20 years of work, covering all of Malaysia, kn
 
 - Name: **PakManCat** (chosen by the owner; availability and trademark not checked).
 - No logo, van or signboard design, or existing colors.
-- Stated strengths, which may be claimed: over 20 years of experience; careful and clean; fast and reliable. Area served: all of Malaysia.
+- Stated strengths, which may be claimed: over 30 years of experience; careful and clean; fast and reliable. Area served: Johor Bahru.
 
 ## Evidence on Hand
 
