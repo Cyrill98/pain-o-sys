@@ -88,6 +88,15 @@ Step-by-step guide for Render (Singapore) using the `render.yaml` Blueprint: [do
 
 To host it yourself on a Raspberry Pi instead, see [docs/RASPBERRY_PI.md](docs/RASPBERRY_PI.md).
 
+## To do
+
+- [ ] Set up a Google Business Profile (service area: Johor Bahru) and complete Google's verification.
+- [ ] Add photos of real jobs to the profile, and ask past clients for honest reviews.
+- [ ] Check in Google Search Console that the sitemap status is "Success".
+- [ ] Send one test request from a phone, confirm it arrives on WhatsApp, then delete it.
+- [ ] Schedule nightly backups on the Pi, and keep a copy on another device ([guide](docs/RASPBERRY_PI.md#6-back-up)).
+- [ ] Fix the database test in CI that still expects an empty color list.
+
 ## Still to do before real use
 
 - Business name, logo, app icon (`apps/web/public/icon.svg`) and domain.
