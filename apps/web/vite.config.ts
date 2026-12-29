@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
           shortcuts: [{ name: 'Request a quote', short_name: 'Quote', url: '/request' }],
         },
         injectManifest: {
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
         },
         // The service worker only runs in production builds (`npm run build` + `npm start`).
         devOptions: { enabled: false },
