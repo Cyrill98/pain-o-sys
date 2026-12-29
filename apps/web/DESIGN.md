@@ -10,7 +10,7 @@ colors:
   tape-text: '#6b5400'
   plaster: '#e5e7e3'
   plaster-recess: '#d9dcd7'
-  bare-wall: '#cbcfc9'
+  bare-wall: '#d9ccb6'
   card: '#f7f8f5'
   ink-muted: '#45515b'
   line: '#c3c8c1'
@@ -144,7 +144,7 @@ The home surface carries the world at full strength. The request flow and admin 
 - Cool plaster grey ground, deep ink type, solid ink primary actions.
 - Paint appears as flat rectangles, never gradients or glazes.
 - Nearly square corners, like cut tape and paint patches.
-- One soft shadow; one authored motion, the colour rolling down the wall.
+- One soft shadow; one authored motion, the roller painting the wall.
 - 48px touch height for buttons, inputs and primary choices.
 - Light theme only; English and Bahasa Melayu share every layout.
 
@@ -169,7 +169,7 @@ A quiet, cool-neutral room built so that paint reads true.
 ### Neutral
 
 - **Plaster Grey** (plaster): page background and browser theme colour.
-- **Unpainted Wall** (bare-wall): the home wall before paint, one step darker than the page.
+- **Unpainted Wall** (bare-wall): the home wall before paint, a bare beige cement.
 - **Recessed Plaster** (plaster-recess): muted fills, secondary buttons, the photo well.
 - **Primed White** (card): cards, inputs, dialogs, admin header, the skirting board.
 - **Thinned Ink** (ink-muted): hints and secondary text.
@@ -194,7 +194,7 @@ Paint colours are data from the painter's list and are not system tokens. The fo
 ### Hierarchy
 
 - **Display hero** (800, 76px, 1.02, -0.02em): the home headline from 768px up.
-- **Display large** (800, 44px, 46px): the home headline on phones.
+- **Display large** (800, 44px, 46px): large headings. The home headline on phones runs from 44px to 64px with the screen width, and stays at 44px on screens 700px tall or less.
 - **Display medium** (800, 30px, 34px): screen and section titles, large step numerals (tabular).
 - **Title** (600, 20px, 28px): card, dialog and area titles; the business name takes the display family at 800.
 - **Body** (400, 16px, 24px): copy and all text inputs, which also stops iOS zoom.
@@ -210,7 +210,7 @@ Headings use balanced wrapping and paragraphs pretty wrapping.
 
 A single centred column with a 16px side gutter. The request flow and visualizer are phone width (448px); home and admin widen to 768px. The home wall alone breaks out to the full viewport while its contents stay on the column. Spacing follows 4px steps: 8 to 12px between related controls, 16px card padding, 20 to 24px between fields, 40px between home sections.
 
-Phones come first. At 768px the headline grows, the patches go from a two-column to a four-column row, and full-width calls to action shrink to their content, aligned left. Long chip rows scroll sideways. The visualizer takes the whole screen, with the colour strip and actions pinned to the bottom above the safe area.
+Phones come first. At 768px the headline grows, the home colour chips stop stretching and stay 64px wide, and full-width calls to action shrink to their content, aligned left. Long chip rows scroll sideways. The visualizer takes the whole screen, with the colour strip and actions pinned to the bottom above the safe area.
 
 ## Elevation & Depth
 
@@ -227,7 +227,7 @@ The direction contract asked for shadow under patches only; the build also uses 
 
 ## Shapes
 
-Rectangles with barely softened corners: 3px on paint patches, 6px on controls, chips and badges, 8px on cards and panels, 10px on dialogs. The switch is the one fully round control. Patches carry a 2px white edge, like a painted card. On the home wall they sit a few degrees off level, each with a differently angled tape strip, as if stuck up by hand; that tilt belongs to the taped wall, not to forms or admin.
+Rectangles with barely softened corners: 3px on paint patches, 6px on controls, chips and badges, 8px on cards and panels, 10px on dialogs. The switch is the one fully round control. Patches and chips carry a 2px white edge, like a painted card. On the home wall the chips sit level, each with a differently angled tape strip, as if stuck up by hand; that angle belongs to the taped wall, not to forms or admin.
 
 ## Components
 
@@ -267,7 +267,7 @@ Public header: business name at left, EN | BM segmented switch at right (muted t
 
 ### Taped wall (signature)
 
-A full-width band in the wall colour with a skirting board and floor line. Patches (128px tall, 192px from 768px) are taped to it with 64 by 22px tape strips. Tapping one rolls its colour down the wall (clip-path, 620ms, `cubic-bezier(0.16, 1, 0.3, 1)`); text and focus rings change to stay readable; the chosen patch gets a 3px outline offset by 3px; a pressed patch scales to 0.97. Reduced motion paints instantly.
+The home page's first screen. A full-width wall fills the height under the header, already painted (a green where the list has one; bare beige cement while the list loads), with a fine cement grain that stays over every paint colour. Along its foot sit the painted colour's name and up to 5 colour chips (112px tall, 80px tall on screens 700px tall or less), each held by a 44 by 16px strip of tape at a slightly different angle. The chips share one row, filling the width on phones and 64px wide from 768px. Under the wall, a skirting line and a primed-white floor hold the primary button. Tapping a chip rolls its colour onto the wall: a paint roller lays it in diagonal passes with ragged edges (canvas, 1900ms, easing in and out of each pass), and a colour tapped mid-stroke is painted over the unfinished one; text and focus rings change to stay readable; the chosen chip gets a 3px outline offset by 3px; a pressed chip scales to 0.97. Reduced motion paints instantly.
 
 ## Do's and Don'ts
 
@@ -278,14 +278,14 @@ A full-width band in the wall colour with a skirting board and floor line. Patch
 - **Do** compute text colour over any paint value.
 - **Do** mark selection with the pale tape fill on chips and segments, and with an ink border plus 2px ink ring on tiles and swatches.
 - **Do** keep the 3px focus outline with 2px offset on every focusable element.
-- **Do** disable the roll-down animation under reduced motion.
+- **Do** skip the roller stroke under reduced motion.
 - **Do** say that on-screen colour is a preview only.
 
 ### Don't:
 
 - **Don't** add a dark theme.
 - **Don't** tint chrome with a decorative accent that competes with the swatches.
-- **Don't** put gradients, glazes or texture over a paint colour.
+- **Don't** put gradients or glazes over a paint colour. The one texture is the home wall's own grain, in light and shade only; patches and swatches stay flat.
 - **Don't** use pill-shaped buttons, chips or badges; the full round belongs to the switch.
 - **Don't** use hard offset shadows.
 - **Don't** use stock interior photos or invented job photos as the painter's work.
