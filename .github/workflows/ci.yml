@@ -113,7 +113,7 @@ jobs:
           fail() { echo "FAILED: $1"; docker logs app; exit 1; }
 
           # Migrations ran, and the Turnstile site key reaches the browser at run time.
-          curl -fsS http://localhost:3000/api/colors | grep -q '"colors":\[\]' || fail "colors endpoint"
+          curl -fsS http://localhost:3000/api/colors | grep -q '"colors":\[{"id"' || fail "starter colors"
           curl -fsS http://localhost:3000/api/settings/public | grep -q '"turnstileSiteKey":"dummy-site-key"' || fail "public settings"
 
           # The app, and a security policy that lets WebAssembly run.
