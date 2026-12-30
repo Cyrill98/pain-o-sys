@@ -5,7 +5,7 @@ import { saveLanguage, switchLanguageInPath } from '@/i18n/detect';
 import { useLang } from '@/lib/lang';
 import { cn } from '@/lib/utils';
 
-/** EN | BM switch. Keeps the current page, remembers the choice. */
+/** EN | BM switch, drawn as a wall light switch: the chosen side is pressed in, with its lamp on. Keeps the current page, remembers the choice. */
 export function LanguageToggle({ className }: { className?: string }) {
   const { t, i18n } = useTranslation();
   const current = useLang();
@@ -27,11 +27,7 @@ export function LanguageToggle({ className }: { className?: string }) {
   };
 
   return (
-    <div
-      role="group"
-      aria-label={t('language.label')}
-      className={cn('inline-flex h-tap rounded-md bg-muted p-1', className)}
-    >
+    <div role="group" aria-label={t('language.label')} className={cn('wall-switch', className)}>
       {LANGUAGES.map((lang) => (
         <button
           key={lang}
@@ -40,12 +36,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           aria-pressed={lang === current}
           aria-label={t(`language.name.${lang}`)}
           onClick={() => choose(lang)}
-          className={cn(
-            'min-w-12 rounded-md px-3 text-label transition-colors',
-            lang === current
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
+          className="wall-switch-key text-label"
         >
           {t(`language.short.${lang}`)}
         </button>
