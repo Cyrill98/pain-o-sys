@@ -63,17 +63,17 @@ export function Home() {
   const text = readableOn(wall);
 
   return (
-    <PublicLayout wide>
+    <PublicLayout wide over={text}>
       <div className="flex flex-col gap-10">
-        {/* The first screen: everything under the header (5rem) is the wall and its floor. */}
+        {/* The first screen is the wall and its floor, with the header floating on the wall. */}
         <section
           aria-labelledby="home-headline"
-          className="mx-[calc(50%-50vw)] flex min-h-[calc(100dvh-5rem)] flex-col"
+          className="mx-[calc(50%-50vw)] flex min-h-dvh flex-col"
         >
           <div className="relative flex flex-1 flex-col overflow-hidden">
             <PaintedWall color={wall} animate={picked !== null} />
             <div
-              className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-8 [@media(max-height:700px)]:pt-4 transition-colors delay-700 duration-500 motion-reduce:transition-none md:pt-14"
+              className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-28 [@media(max-height:700px)]:pt-24 transition-colors delay-700 duration-500 motion-reduce:transition-none md:pt-34"
               // Text and focus rings follow the paint, so both stay visible on any color.
               style={{ color: text, '--ring': text } as CSSProperties}
             >
