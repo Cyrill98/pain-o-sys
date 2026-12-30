@@ -1,23 +1,64 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Select as Menu } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
-/** Native <select> styled like <Input>, with its own arrow so it sits inside the padding. */
-export function Select({ className, ...props }: ComponentProps<'select'>) {
+/** Radix items can't have an empty value, so '' ("not sure") travels under this name. */
+const EMPTY = '__empty';
+
+/**
+ * A dropdown that looks like <Input> and opens its own menu below: white, soft shadow, roomy
+ * rows, the pointed-at row washed grey. The browser's own menu can't be styled.
+ */
+export function Select<T extends string>({
+  id,
+  value,
+  options,
+  onValueChange,
+}: {
+  id: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onValueChange: (v: T) => void;
+}) {
   return (
-    <div className="relative w-full">
-      <select
-        className={cn(
-          'h-tap w-full appearance-none rounded-md border border-input bg-card pr-11 pl-4 text-body text-foreground',
-          className,
-        )}
-        {...props}
-      />
-      <ChevronDown
-        aria-hidden
-        className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
-      />
-    </div>
+    <Menu.Root
+      value={value || EMPTY}
+      onValueChange={(v) => onValueChange((v === EMPTY ? '' : v) as T)}
+    >
+      <Menu.Trigger
+        id={id}
+        className="flex h-tap w-full items-center justify-between gap-3 rounded-md border border-input bg-card px-4 text-left text-body text-foreground"
+      >
+        <span className="truncate">
+          <Menu.Value />
+        </span>
+        <Menu.Icon>
+          <svg aria-hidden viewBox="0 0 10 5" className="h-[5px] w-2.5 fill-muted-foreground">
+            <path d="M0 0h10L5 5z" />
+          </svg>
+        </Menu.Icon>
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content
+          position="popper"
+          sideOffset={4}
+          collisionPadding={12}
+          className="z-60 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-xl bg-card text-foreground shadow-[0_2px_6px_rgba(20,32,43,0.16),0_12px_28px_rgba(20,32,43,0.18)]"
+        >
+          <Menu.Viewport className="py-2">
+            {options.map((o) => (
+              <Menu.Item
+                key={o.value || EMPTY}
+                value={o.value || EMPTY}
+                className="flex min-h-tap cursor-pointer items-center px-4 text-body outline-none select-none data-highlighted:bg-background data-[state=checked]:font-semibold"
+              >
+                <Menu.ItemText>{o.label}</Menu.ItemText>
+              </Menu.Item>
+            ))}
+          </Menu.Viewport>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
 

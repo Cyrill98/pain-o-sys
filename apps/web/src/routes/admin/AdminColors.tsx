@@ -205,33 +205,23 @@ export function AdminColors() {
                   <Select
                     id="col-family"
                     value={draft.family}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        family: e.target.value as ColorFamily,
-                        familyTouched: true,
-                      })
-                    }
-                  >
-                    {COLOR_FAMILIES.map((f) => (
-                      <option key={f} value={f}>
-                        {t(`colors.families.${f}`)}
-                      </option>
-                    ))}
-                  </Select>
+                    onValueChange={(family) => setDraft({ ...draft, family, familyTouched: true })}
+                    options={COLOR_FAMILIES.map((f) => ({
+                      value: f,
+                      label: t(`colors.families.${f}`),
+                    }))}
+                  />
                 </Field>
                 <Field label={t('colors.finish')} htmlFor="col-finish">
                   <Select
                     id="col-finish"
                     value={draft.finish}
-                    onChange={(e) => setDraft({ ...draft, finish: e.target.value as ColorFinish })}
-                  >
-                    {COLOR_FINISHES.map((f) => (
-                      <option key={f} value={f}>
-                        {t(`colors.finishes.${f}`)}
-                      </option>
-                    ))}
-                  </Select>
+                    onValueChange={(finish) => setDraft({ ...draft, finish })}
+                    options={COLOR_FINISHES.map((f) => ({
+                      value: f,
+                      label: t(`colors.finishes.${f}`),
+                    }))}
+                  />
                 </Field>
               </div>
               <Field label={t('colors.collection')} htmlFor="col-collection">

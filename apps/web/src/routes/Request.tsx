@@ -656,20 +656,16 @@ export function Request() {
                       <Select
                         id={`size-${a.key}`}
                         value={a.sizeChoice}
-                        onChange={(e) =>
-                          update(a.key, {
-                            sizeChoice: e.target.value as AreaDraft['sizeChoice'],
-                          })
-                        }
-                      >
-                        <option value="">{t('details.sizeUnsure')}</option>
-                        {SIZE_RANGES.map((r) => (
-                          <option key={r} value={r}>
-                            {t(`details.sizes.${r}`)}
-                          </option>
-                        ))}
-                        <option value="exact">{t('details.sizeExact')}</option>
-                      </Select>
+                        onValueChange={(sizeChoice) => update(a.key, { sizeChoice })}
+                        options={[
+                          { value: '' as AreaDraft['sizeChoice'], label: t('details.sizeUnsure') },
+                          ...SIZE_RANGES.map((r) => ({
+                            value: r,
+                            label: t(`details.sizes.${r}`),
+                          })),
+                          { value: 'exact', label: t('details.sizeExact') },
+                        ]}
+                      />
                     </Field>
 
                     {a.sizeChoice === 'exact' && (
@@ -701,16 +697,12 @@ export function Request() {
                       <Select
                         id={`cond-${a.key}`}
                         value={a.condition}
-                        onChange={(e) =>
-                          update(a.key, { condition: e.target.value as AreaCondition })
-                        }
-                      >
-                        {AREA_CONDITIONS.map((c) => (
-                          <option key={c} value={c}>
-                            {t(`details.conditions.${c}`)}
-                          </option>
-                        ))}
-                      </Select>
+                        onValueChange={(condition) => update(a.key, { condition })}
+                        options={AREA_CONDITIONS.map((c) => ({
+                          value: c,
+                          label: t(`details.conditions.${c}`),
+                        }))}
+                      />
                     </Field>
 
                     <div className="flex items-center justify-between gap-3">
