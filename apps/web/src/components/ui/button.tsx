@@ -12,9 +12,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'btn-raised bg-card text-foreground hover:bg-accent',
-        destructive: 'btn-raised bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        destructive:
+          'btn-raised bg-destructive text-destructive-foreground hover:bg-destructive/90',
         outline: 'btn-raised btn-raised-low bg-card text-foreground hover:bg-accent',
-        secondary: 'btn-raised btn-raised-low bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        secondary:
+          'btn-raised btn-raised-low bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-brand-text hover:bg-accent',
         link: 'text-brand-text underline-offset-4 hover:underline',
       },
