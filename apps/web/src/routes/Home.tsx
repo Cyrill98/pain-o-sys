@@ -1,3 +1,4 @@
+import { MoveHorizontal } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -90,10 +91,17 @@ export function Home() {
                   <RibbonCarousel cards={cards} selected={wall} onSelect={setPicked} />
                 )}
               </div>
-              <p className="max-w-[65%] pb-6 text-body-sm">
-                {t('home.wallHint')}
-                {!own && !colors.isPending && ` ${t('home.sample')}.`}
-              </p>
+              {/* A note written on masking tape: torn ends, stuck on a little askew. Its own ink on
+                  tan stays readable whatever colour the wall is. */}
+              <div className="max-w-[78%] self-start pb-8 [@media(max-height:700px)]:pb-3 drop-shadow-[0_2px_3px_rgba(20,32,43,0.25)]">
+                <p className="text-ink flex -rotate-2 items-center gap-3 bg-(--clay) py-2.5 pr-5 pl-4 font-display text-[17px] [@media(max-height:700px)]:py-1.5 [@media(max-height:700px)]:text-[15px] leading-tight font-extrabold text-balance [clip-path:polygon(0_0,100%_0,calc(100%-6px)_25%,100%_50%,calc(100%-6px)_75%,100%_100%,0_100%,6px_75%,0_50%,6px_25%)]">
+                  <MoveHorizontal aria-hidden className="size-6 shrink-0" />
+                  <span>
+                    {t('home.wallHint')}
+                    {!own && !colors.isPending && ` ${t('home.sample')}.`}
+                  </span>
+                </p>
+              </div>
             </div>
             <PottedPlant className="pointer-events-none absolute right-3 bottom-0 h-20 md:right-12 md:h-28" />
           </div>
