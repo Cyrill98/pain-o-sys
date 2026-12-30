@@ -219,9 +219,18 @@ p {
     --drop-x: 2px;
     --drop-y: 3px;
   }
+  /* The dark, main button: a pale line inside its edge keeps it apart from its own shadow. */
+  .btn-raised-ink {
+    box-shadow:
+      inset 0 0 0 2px var(--surface-card),
+      var(--drop-x) var(--drop-y) 0 var(--ink);
+  }
   .btn-raised:active {
     translate: var(--drop-x) var(--drop-y);
     box-shadow: 0 0 0 var(--ink);
+  }
+  .btn-raised-ink:active {
+    box-shadow: inset 0 0 0 2px var(--surface-card);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -356,7 +365,7 @@ p {
 }
 
 /*
- * "How it works": three numbered notes, each hung by a strip of coloured tape. The pastels belong
+ * "How it works": three numbered notes, each held by a coloured push pin. The pastels belong
  * to these notes only. On a phone they zigzag down the column; from tablet up they hang in a row.
  */
 .notes {
@@ -370,7 +379,7 @@ p {
   --wash: #fbe9e4;
   --tint: #f7d5cc;
   --deep: #933621;
-  --tape: #d9735c;
+  --pin: #b83a2a;
   width: min(88%, 20rem);
   transform-origin: 50% 0;
 }
@@ -379,7 +388,7 @@ p {
   --wash: #e8f3e5;
   --tint: #cfe7cc;
   --deep: #25602c;
-  --tape: #5fae66;
+  --pin: #2c7241;
   align-self: flex-end;
 }
 .note:nth-child(3n) {
@@ -387,7 +396,7 @@ p {
   --wash: #fcf3cf;
   --tint: #f8e6a0;
   --deep: #6b5400;
-  --tape: #dcc254;
+  --pin: #d29a12;
 }
 .note-card {
   position: relative;
@@ -417,31 +426,14 @@ p {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.note-tape {
+/* The push pin (PushPin.tsx): its needle point lands just inside the top of the note. */
+.note-pin {
   position: absolute;
   z-index: 1;
-  top: -22px;
-  left: calc(50% - 13px);
-  width: 26px;
-  height: 58px;
-  rotate: calc(var(--tilt) * -3);
-  background:
-    linear-gradient(112deg, transparent 42%, rgba(255, 255, 255, 0.4) 48%, transparent 56%),
-    color-mix(in srgb, var(--tape) 72%, transparent);
-  box-shadow: 0 1px 2px rgba(20, 32, 43, 0.18);
-  /* Torn across at both ends. */
-  clip-path: polygon(
-    0 4%,
-    22% 0,
-    45% 5%,
-    70% 1%,
-    100% 4%,
-    100% 96%,
-    76% 100%,
-    52% 95%,
-    28% 99%,
-    0 95%
-  );
+  top: -38px;
+  left: calc(50% - 27px);
+  overflow: visible;
+  pointer-events: none;
 }
 @media (min-width: 48rem) {
   .notes {
@@ -462,8 +454,8 @@ p {
 }
 
 /*
- * The notes go up one after another: each swings from its tape into place, then the tape is
- * pressed down. Under reduced motion they are simply there.
+ * The notes go up one after another: each swings from its pin into place, then the pin is
+ * pushed in. Under reduced motion they are simply there.
  */
 @media (prefers-reduced-motion: no-preference) {
   .note {
@@ -472,23 +464,23 @@ p {
       translate 600ms cubic-bezier(0.16, 1, 0.3, 1),
       rotate 900ms cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .note-tape {
+  .note-pin {
     transition:
       opacity 150ms ease-out 260ms,
-      scale 320ms cubic-bezier(0.16, 1, 0.3, 1) 260ms;
+      translate 320ms cubic-bezier(0.16, 1, 0.3, 1) 260ms;
   }
   .note:nth-child(2),
-  .note:nth-child(2) .note-tape {
+  .note:nth-child(2) .note-pin {
     transition-delay: 150ms, 150ms, 150ms;
   }
   .note:nth-child(3),
-  .note:nth-child(3) .note-tape {
+  .note:nth-child(3) .note-pin {
     transition-delay: 300ms, 300ms, 300ms;
   }
-  .note:nth-child(2) .note-tape {
+  .note:nth-child(2) .note-pin {
     transition-delay: 410ms;
   }
-  .note:nth-child(3) .note-tape {
+  .note:nth-child(3) .note-pin {
     transition-delay: 560ms;
   }
   .notes[data-waiting] .note {
@@ -497,9 +489,9 @@ p {
     rotate: calc(var(--tilt) * 3);
     transition: none;
   }
-  .notes[data-waiting] .note-tape {
+  .notes[data-waiting] .note-pin {
     opacity: 0;
-    scale: 1.35;
+    translate: 0 -18px;
     transition: none;
   }
   /* A hanging note straightens a little under the pointer. The list item stays put. */

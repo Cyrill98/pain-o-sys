@@ -8,6 +8,7 @@
   },
   "property": {
     "title": "Apa yang ingin dicat?",
+    "yourColor": "Warna anda: {{name}}. Anda boleh menukarnya di langkah 3.",
     "options": {
       "house": "Rumah",
       "apartment": "Apartment / Kondominium",

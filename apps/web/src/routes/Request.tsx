@@ -75,6 +75,7 @@ interface Draft {
   areas: AreaDraft[];
   contact: typeof EMPTY_CONTACT;
   consent: boolean;
+  homeColor?: string | null;
 }
 
 type FieldKey = 'name' | 'phone' | 'visit' | 'consent' | 'check';
@@ -117,6 +118,9 @@ export function Request() {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const [restored, setRestored] = useState(false);
+  // The color chosen on the home wall. It fills in the first area.
+  const [picked] = useState(() => (location.state as { colorId?: string } | null)?.colorId ?? null);
+  const [homeColor, setHomeColor] = useState(picked);
   const [property, setProperty] = useState<PropertyType | null>(null);
   const [areas, setAreas] = useState<AreaDraft[]>([]);
   const [contact, setContact] = useState(EMPTY_CONTACT);
@@ -180,13 +184,19 @@ export function Request() {
         // Older drafts may lack newer fields.
         setContact({ ...EMPTY_CONTACT, ...draft.contact });
         setConsent(draft.consent);
+        setHomeColor((c) => c ?? draft.homeColor ?? null);
       }
+      // A color just chosen fills a first area that has none yet.
+      if (picked)
+        setAreas((list) =>
+          list.map((a, i) => (i === 0 && !a.colorId ? { ...a, colorId: picked } : a)),
+        );
       setRestored(true);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [picked]);
 
   useEffect(() => {
     if (!restored || result || !property) return;
@@ -195,11 +205,12 @@ export function Request() {
         property,
         areas: areas.map((a) => ({ ...a, snapshotUrl: null })),
         contact,
+        homeColor,
         consent,
       });
     }, 300);
     return () => clearTimeout(timer);
-  }, [restored, result, property, areas, contact, consent]);
+  }, [restored, result, property, areas, contact, consent, homeColor]);
 
   useEffect(() => {
     top.current?.scrollIntoView({ block: 'start' });
@@ -220,7 +231,7 @@ export function Request() {
         ? list.filter((a) => a.areaType !== type)
         : list.length >= MAX_AREAS
           ? list
-          : [...list, newArea(type)],
+          : [...list, { ...newArea(type), colorId: list.length ? null : homeColor }],
     );
 
   const duplicate = (a: AreaDraft) =>
@@ -395,6 +406,16 @@ export function Request() {
         {step === 'property' && (
           <section className="flex flex-col gap-4">
             <h1 className="font-display text-display-md">{t('property.title')}</h1>
+            {colorOf(homeColor) && (
+              <p className="flex items-center gap-3 text-body-sm">
+                <span
+                  aria-hidden
+                  className="size-8 shrink-0 rounded-md border border-line"
+                  style={{ backgroundColor: colorOf(homeColor)?.hex }}
+                />
+                {t('property.yourColor', { name: colorOf(homeColor)?.name })}
+              </p>
+            )}
             <ul className="grid grid-cols-2 gap-3">
               {PROPERTY_TYPES.map((p) => (
                 <li key={p}>

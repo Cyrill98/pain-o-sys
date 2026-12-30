@@ -8,6 +8,7 @@
   },
   "property": {
     "title": "What are we painting?",
+    "yourColor": "Your color: {{name}}. You can change it in step 3.",
     "options": {
       "house": "House",
       "apartment": "Apartment / Condo",

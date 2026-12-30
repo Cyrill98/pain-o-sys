@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { PushPin } from '@/components/booking/PushPin';
+
+/** No two pins are pushed in at quite the same lean. */
+const PIN_ANGLES = [22, -18, 14];
 
 /**
  * True until the list is scrolled into view, then false for good. Starts false when there is
@@ -28,7 +32,7 @@ function useWaiting() {
   return { ref, waiting };
 }
 
-/** The steps as numbered notes, each taped to the wall by its top edge. */
+/** The steps as numbered notes, each pinned to the wall by its top edge. */
 export function StepNotes({ steps }: { steps: string[] }) {
   const { ref, waiting } = useWaiting();
   return (
@@ -36,7 +40,7 @@ export function StepNotes({ steps }: { steps: string[] }) {
       {steps.map((step, i) => (
         <li key={step} className="note">
           <div className="note-card">
-            <span aria-hidden className="note-tape" />
+            <PushPin angle={PIN_ANGLES[i % PIN_ANGLES.length]!} />
             <div className="note-face">
               <span aria-hidden className="note-number">
                 {String(i + 1).padStart(2, '0')}

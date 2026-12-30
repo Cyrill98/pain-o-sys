@@ -14,8 +14,10 @@ import { useLang } from '@/lib/lang';
 import { useColors } from '@/lib/public-api';
 import { hexToRgb } from '@/lib/recolor';
 
-/** The unpainted wall: bare beige cement. */
+/** The unpainted wall: bare beige cement. Paints too close to it are not offered. */
 const PLASTER = '#d9ccb6';
+/** The wall while the color list loads: the usual first color, so it doesn't change on arrival. */
+const DEFAULT_WALL = '#93a68c';
 /** Shown only until the painter has added colors, and labelled as samples. */
 const SAMPLES = [
   { id: 's1', name: 'Terracotta', hex: '#B8644A', family: 'orange' },
@@ -61,8 +63,11 @@ export function Home() {
   ];
   const [picked, setPicked] = useState<string | null>(null);
   // The wall arrives already painted in the first patch, a green where the list has one.
-  const wall = picked ?? patches[0]?.hex ?? PLASTER;
+  const wall = picked ?? patches[0]?.hex ?? DEFAULT_WALL;
   const text = readableOn(wall);
+  // A color the visitor chose goes with them into the request. Samples aren't real colors.
+  const chosen = picked ? own?.find((c) => c.hex === picked) : undefined;
+  const carried = chosen ? { colorId: chosen.id } : undefined;
 
   return (
     <PublicLayout wide over={text}>
@@ -111,7 +116,9 @@ export function Home() {
           <div className="border-t-6 border-border-strong bg-card">
             <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-4 md:items-start">
               <Button asChild className="w-full md:w-auto md:px-12">
-                <Link to={`/${lang}/request`}>{t('home.cta')}</Link>
+                <Link to={`/${lang}/request`} state={carried}>
+                  {t('home.cta')}
+                </Link>
               </Button>
               <p className="text-center text-body-sm text-muted-foreground">
                 {t('home.noAccount')}
@@ -133,7 +140,9 @@ export function Home() {
           </h2>
           <p className="mt-3 text-body">{t('home.promise')}</p>
           <Button asChild variant="outline" className="mt-5 w-full md:w-auto md:px-12">
-            <Link to={`/${lang}/request`}>{t('home.cta')}</Link>
+            <Link to={`/${lang}/request`} state={carried}>
+              {t('home.cta')}
+            </Link>
           </Button>
         </section>
 

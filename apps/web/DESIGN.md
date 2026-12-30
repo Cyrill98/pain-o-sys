@@ -77,8 +77,8 @@ spacing:
   tap: '48px'
 components:
   button-primary:
-    backgroundColor: '{colors.card}'
-    textColor: '{colors.ink}'
+    backgroundColor: '{colors.ink}'
+    textColor: '{colors.on-ink}'
     rounded: '999px'
     height: '48px'
     padding: '0 20px'
@@ -178,7 +178,7 @@ A quiet, cool-neutral room built so that paint reads true.
 
 Paint colours are data from the painter's list and are not system tokens. The four built-in home samples are placeholders, labelled as samples.
 
-**The Paint Is The Colour Rule.** Saturated colour on screen comes from paint: patches, swatches, the painted wall and photos. Interface chrome stays ink, plaster grey and tape. One exception: the three "How it works" notes use quiet pastels (rose, green, butter) with matching tape.
+**The Paint Is The Colour Rule.** Saturated colour on screen comes from paint: patches, swatches, the painted wall and photos. Interface chrome stays ink, plaster grey and tape. One exception: the three "How it works" notes use quiet pastels (rose, green, butter) with matching push pins.
 
 **The Readable On Paint Rule.** Text, focus rings and selection outlines placed on a paint colour are computed from that colour (ink or white by contrast, black if neither reaches 4.5:1), never fixed.
 
@@ -237,7 +237,8 @@ Outlined pills on a solid shadow, thumb-sized.
 
 - **Shape:** full pill, 48px high (40px compact, 56px large), 20px side padding, semibold 16px, 1.5px ink outline.
 - **Shadow:** solid ink, 3px right and 5px down (2px and 3px on outline and secondary); pressing sinks the button into it.
-- **Primary and outline:** primed white with ink text; hover pale tape.
+- **Primary:** ink fill, white text, a pale line inside its edge so the ink shadow still reads.
+- **Outline:** primed white with ink text; hover pale tape.
 - **Destructive:** error red with white text. Ghost and link buttons have no outline or shadow.
 - **Focus / Disabled:** global 3px ink outline; disabled at 50% opacity.
 
@@ -268,7 +269,7 @@ Public header: the PakmanCat logo (without its tagline, 44px tall; on a strip of
 
 ### Taped wall (signature)
 
-The home page's first screen. A full-width wall fills the height under the header, already painted (a green where the list has one; bare beige cement while the list loads), with a fine cement grain that stays over every paint colour. Under the headline, up to 8 paint cards ride a curved ribbon that runs the full width of the screen: a swipeable row with scroll snapping, where each card rises, turns in 3D and shrinks by its distance from the middle. A card is 144 by 160px (208 by 192px from 768px; 112 by 112px on phones 700px tall or less), with a 6px white edge, 16px corners, a strip of tape and its name. The card that comes to rest in the middle, or is tapped, paints the wall. With reduced motion the row is flat and jumps without smooth scrolling. Below the ribbon the hint is written on a strip of masking tape: ink display type on tan, torn ends, tilted 2 degrees, with a swipe arrow. A small potted plant stands on the skirting at the right. Under the wall, a skirting line and a primed-white floor hold the primary button. Choosing a card rolls its colour onto the wall: a paint roller lays it in diagonal passes with ragged edges (canvas, 1900ms, easing in and out of each pass), and a colour tapped mid-stroke is painted over the unfinished one; text and focus rings change to stay readable; the chosen card gets a 3px outline offset by 3px; a pressed card scales to 0.97. Reduced motion paints instantly.
+The home page's first screen. A full-width wall fills the height under the header, already painted (a green where the list has one; sage while the list loads), with a fine cement grain that stays over every paint colour. Under the headline, up to 8 paint cards ride a curved ribbon that runs the full width of the screen: a swipeable row with scroll snapping, where each card rises, turns in 3D and shrinks by its distance from the middle. A card is 144 by 160px (208 by 192px from 768px; 112 by 112px on phones 700px tall or less), with a 6px white edge, 16px corners, a strip of tape and its name. The card that comes to rest in the middle, or is tapped, paints the wall. With reduced motion the row is flat and jumps without smooth scrolling. Below the ribbon the hint is written on a strip of masking tape: ink display type on tan, torn ends, tilted 2 degrees, with a swipe arrow. A small potted plant stands on the skirting at the right. Under the wall, a skirting line and a primed-white floor hold the primary button. Choosing a card rolls its colour onto the wall: a paint roller lays it in diagonal passes with ragged edges (canvas, 1900ms, easing in and out of each pass), and a colour tapped mid-stroke is painted over the unfinished one; text and focus rings change to stay readable; the chosen card gets a 3px outline offset by 3px; a pressed card scales to 0.97. Reduced motion paints instantly.
 
 ## Do's and Don'ts
 
