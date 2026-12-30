@@ -154,7 +154,7 @@ A quiet, cool-neutral room built so that paint reads true.
 
 ### Primary
 
-- **Deep Ink** (ink): text, solid primary buttons, the active language, focus ring, selection borders. Paper White (on-ink) sits on it.
+- **Deep Ink** (ink): text, solid primary buttons, focus ring, selection borders. Paper White (on-ink) sits on it.
 
 ### Secondary
 
@@ -263,7 +263,7 @@ Hairline border at rest; ink border plus a 2px ink ring when chosen, with a chec
 
 ### Navigation
 
-Public header: the PakmanCat logo (without its tagline, 44px tall; on a strip of milky clear sticky tape on the home wall: glossy streak, toothed ends, tilted 2 degrees) at left, EN | BM segmented switch at right (muted track, ink active). Admin: primed-white header with a row of 40px tabs, pale tape when active, and a tape-coloured count for new requests. The request flow shows progress as four thin ink and hairline bars with a caption. On the home page the header floats on the wall: clear at the top with no line under it, its text in the wall's readable colour, and frosted plaster glass (75% with blur) once the page is scrolled. The other public pages keep a plain header. The EN | BM switch is a small wall light switch: a 36px white plate, the chosen side pressed in with a red lamp line. Its touch area stays 48px tall.
+Public header: the PakmanCat logo (without its tagline, 44px tall; on a strip of milky clear sticky tape on the home wall: glossy streak, toothed ends, tilted 2 degrees) at left, EN | BM slide switch at right. Admin: primed-white header with a row of 40px tabs, pale tape when active, and a tape-coloured count for new requests. The request flow shows progress as four thin ink and hairline bars with a caption. On the home page the header floats on the wall: clear at the top with no line under it, its text in the wall's readable colour, and frosted plaster glass (75% with blur) once the page is scrolled. The other public pages keep a plain header. The EN | BM switch is a moulded off-white slide switch, 42px tall: a raised rim, a hollow track and a soft rounded knob in the chosen half, which slides across on a change (no movement under reduced motion). Its touch area stays 48px tall.
 
 ### Taped wall (signature)
 

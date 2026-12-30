@@ -262,52 +262,70 @@ p {
   pointer-events: none;
 }
 
-/* The language switch: a small white wall switch. The chosen side is pressed in, lamp on. */
-.wall-switch {
+/*
+ * The language switch: a moulded off-white slide switch. A raised rim holds a hollow track, and a
+ * soft, rounded knob sits in the chosen half. Opaque, so it reads the same on any paint.
+ */
+.lang-switch {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
-  padding: 3px;
-  border-radius: var(--radius-lg);
-  background: #fbfcfa;
+  padding: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e9e6e1, #d8d5cf);
   box-shadow:
-    0 0 0 1px rgba(20, 32, 43, 0.14),
-    0 1px 3px rgba(20, 32, 43, 0.18);
+    inset 0 1px 0 #fbfaf8,
+    var(--shadow-soft-value);
 }
-.wall-switch-key {
+/* The hollow: shaded from the top left, lit along the bottom. */
+.lang-switch::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d9d6d0, #efede8 30%, #f5f3ef);
+  box-shadow:
+    inset 0 0 0 1px rgba(20, 32, 43, 0.22),
+    inset 3px 4px 7px rgba(20, 32, 43, 0.2),
+    inset 0 -1px 2px #fff;
+}
+.lang-switch-knob {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 1px);
+  border-radius: 46% / 48%;
+  background: linear-gradient(165deg, #eeebe6, #e0ddd7);
+  box-shadow:
+    inset 1px 1px 1px #fff,
+    inset -1px -2px 3px rgba(20, 32, 43, 0.1),
+    -3px 1px 6px rgba(20, 32, 43, 0.16),
+    0 0 0 1px rgba(20, 32, 43, 0.1);
+  pointer-events: none;
+}
+.lang-switch[data-side='1'] .lang-switch-knob {
+  translate: calc(100% - 4px) 0;
+}
+.lang-switch-key {
   position: relative;
-  width: 36px;
-  height: 30px;
-  border-radius: var(--radius-sm);
+  width: 42px;
+  height: 34px;
+  border-radius: 999px;
   color: var(--ink-muted);
-  transition:
-    background-color 150ms,
-    box-shadow 150ms;
+}
+.lang-switch-key[aria-pressed='true'] {
+  color: var(--ink);
 }
 /* The key looks small but stays easy to hit: its touch area is 48px tall. */
-.wall-switch-key::before {
+.lang-switch-key::before {
   content: '';
   position: absolute;
-  inset: -9px 0;
+  inset: -7px 0;
 }
-.wall-switch-key[aria-pressed='true'] {
-  color: var(--ink);
-  background: #e1e4df;
-  box-shadow: inset 0 2px 3px rgba(20, 32, 43, 0.22);
-}
-.wall-switch-key[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  bottom: 3px;
-  left: 50%;
-  width: 10px;
-  height: 2px;
-  translate: -50%;
-  border-radius: 1px;
-  background: var(--danger);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wall-switch-key {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .lang-switch-knob {
+    transition: translate 320ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
