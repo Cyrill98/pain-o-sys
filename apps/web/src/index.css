@@ -261,3 +261,52 @@ p {
   );
   pointer-events: none;
 }
+
+/* The language switch: a small white wall switch. The chosen side is pressed in, lamp on. */
+.wall-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: #fbfcfa;
+  box-shadow:
+    0 0 0 1px rgba(20, 32, 43, 0.14),
+    0 1px 3px rgba(20, 32, 43, 0.18);
+}
+.wall-switch-key {
+  position: relative;
+  width: 36px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  transition:
+    background-color 150ms,
+    box-shadow 150ms;
+}
+/* The key looks small but stays easy to hit: its touch area is 48px tall. */
+.wall-switch-key::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+.wall-switch-key[aria-pressed='true'] {
+  color: var(--ink);
+  background: #e1e4df;
+  box-shadow: inset 0 2px 3px rgba(20, 32, 43, 0.22);
+}
+.wall-switch-key[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  translate: -50%;
+  border-radius: 1px;
+  background: var(--danger);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-switch-key {
+    transition: none;
+  }
+}

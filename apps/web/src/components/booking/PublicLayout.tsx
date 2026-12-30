@@ -50,12 +50,15 @@ export function PublicLayout({
         <div className={`${column} flex items-center justify-between gap-3 py-4`}>
           <Link
             to={`/${lang}`}
-            className={cn('relative flex min-h-tap items-center', over !== undefined && 'px-4')}
+            className={cn(
+              'relative flex min-h-tap min-w-0 items-center',
+              over !== undefined && 'px-3',
+            )}
           >
             {over !== undefined && <span aria-hidden className="cellotape" />}
-            <Logo className="relative h-11 w-auto" />
+            <Logo className="relative h-11 w-auto max-w-full min-w-0" />
           </Link>
-          <LanguageToggle className={over !== undefined ? 'bg-white/75' : undefined} />
+          <LanguageToggle />
         </div>
       </header>
       <main className={`${column} flex flex-1 flex-col pb-12`}>{children}</main>
