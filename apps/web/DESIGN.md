@@ -263,7 +263,7 @@ Hairline border at rest; ink border plus a 2px ink ring when chosen, with a chec
 
 ### Navigation
 
-Public header: business name at left, EN | BM segmented switch at right (muted track, ink active). Admin: primed-white header with a row of 40px tabs, pale tape when active, and a tape-coloured count for new requests. The request flow shows progress as four thin ink and hairline bars with a caption.
+Public header: business name at left, EN | BM segmented switch at right (muted track, ink active). Admin: primed-white header with a row of 40px tabs, pale tape when active, and a tape-coloured count for new requests. The request flow shows progress as four thin ink and hairline bars with a caption. On the home page the header floats on the wall: clear at the top with no line under it, its text in the wall's readable colour, and frosted plaster glass (75% with blur) once the page is scrolled. The other public pages keep a plain header.
 
 ### Taped wall (signature)
 
