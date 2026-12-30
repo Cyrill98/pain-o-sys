@@ -189,6 +189,12 @@
     @apply bg-background font-sans text-body text-foreground antialiased;
   }
   /* Focus ring: 3px solid, 2px offset, on every focusable element. */
+  /* "Save as PDF" prints on white paper, not plaster. */
+  @media print {
+    body {
+      background: #fff;
+    }
+  }
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;

@@ -1,30 +1,34 @@
+import { useId } from 'react';
+
 /**
  * The PakmanCat logo, from the owner's pakmancat-logo-v2.svg. Its small tagline is left out: it
  * would be unreadable at header size. The colors are the logo's own, so put it on a light ground.
  */
 export function Logo({ className }: { className?: string }) {
+  // Unique per copy: the printed page has its own logo while the header's is hidden.
+  const uid = useId();
   return (
     <svg viewBox="14 38 736 186" role="img" aria-label="PakmanCat" className={className}>
       <defs>
-        <linearGradient id="logo-handle" x1="0" x2="1" y1="0" y2="0">
+        <linearGradient id={`${uid}handle`} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#0f171c" />
           <stop offset="0.45" stopColor="#3a4b55" />
           <stop offset="0.6" stopColor="#4f626d" />
           <stop offset="1" stopColor="#0f171c" />
         </linearGradient>
-        <linearGradient id="logo-metal" x1="0" x2="1" y1="0" y2="0">
+        <linearGradient id={`${uid}metal`} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#7d868c" />
           <stop offset="0.35" stopColor="#eef2f4" />
           <stop offset="0.55" stopColor="#aab3b9" />
           <stop offset="0.8" stopColor="#f7f9fa" />
           <stop offset="1" stopColor="#6b747a" />
         </linearGradient>
-        <linearGradient id="logo-bristles" x1="0" x2="1" y1="0" y2="0">
+        <linearGradient id={`${uid}bristles`} x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#b08d55" />
           <stop offset="0.5" stopColor="#ecd9ae" />
           <stop offset="1" stopColor="#a47f49" />
         </linearGradient>
-        <filter id="logo-shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <filter id={`${uid}shadow`} x="-20%" y="-20%" width="140%" height="140%">
           <feDropShadow dx="4" dy="6" stdDeviation="3" floodColor="#000" floodOpacity="0.28" />
         </filter>
       </defs>
@@ -43,14 +47,14 @@ export function Logo({ className }: { className?: string }) {
       <g transform="translate(102 0)">
         {/* Wet paint stroke, running under the wordmark from the brush tip */}
         <g transform="rotate(12 582 150) translate(582 0) scale(1.3 1) translate(-582 0)">
-          <g filter="url(#logo-shadow)">
+          <g filter={`url(#${uid}shadow)`}>
             {/* Handle (stem of the t) */}
             <path
               d="M574 58 Q574 48 581 48 Q588 48 588 58 L588 92 L586 150 L576 150 L574 92 Z"
-              fill="url(#logo-handle)"
+              fill={`url(#${uid}handle)`}
             />
             {/* Ferrule (crossbar of the t) */}
-            <rect x="556" y="84" width="50" height="18" rx="3" fill="url(#logo-metal)" />
+            <rect x="556" y="84" width="50" height="18" rx="3" fill={`url(#${uid}metal)`} />
             <line
               x1="566"
               y1="85"
@@ -81,7 +85,7 @@ export function Logo({ className }: { className?: string }) {
             {/* Bristles curling into the hook of the t */}
             <path
               d="M575 148 C 572 170, 586 184, 612 184 C 622 184, 630 178, 632 170 C 618 178, 600 172, 589 150 Z"
-              fill="url(#logo-bristles)"
+              fill={`url(#${uid}bristles)`}
             />
             {/* Wet paint on the tip, with a drip */}
             <ellipse cx="634" cy="178" rx="7" ry="5" fill="#E8833A" />

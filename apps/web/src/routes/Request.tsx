@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Check, ChevronDown, Copy, Eye, MessageCircle, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Copy, Eye, FileDown, MessageCircle, Plus, Trash2 } from 'lucide-react';
 import {
   AREAS_BY_PROPERTY,
   AREA_CONDITIONS,
@@ -16,6 +16,7 @@ import {
   type PropertyType,
   type SizeRange,
 } from '@app/shared';
+import { Logo } from '@/components/booking/Logo';
 import { PublicLayout } from '@/components/booking/PublicLayout';
 import { Turnstile } from '@/components/booking/Turnstile';
 import { ColorPicker } from '@/components/request/ColorPicker';
@@ -104,6 +105,39 @@ const newArea = (areaType: AreaType): AreaDraft => ({
   snapshotUrl: null,
   mask: null,
 });
+
+/**
+ * The page "Save as PDF" prints, hidden on screen: the request as it was sent, with the color
+ * previews. The message's greeting (first two lines) and painter-only link (last two) are left off.
+ */
+function RequestSheet({ message, areas }: { message: string; areas: AreaDraft[] }) {
+  const { t } = useTranslation('request');
+  const lang = useLang();
+  return (
+    <div className="hidden flex-col gap-4 text-ink print:flex">
+      <Logo className="h-11 w-auto self-start" />
+      <div>
+        <h1 className="font-display text-display-md">{t('sent.sheetTitle')}</h1>
+        <p className="text-body-sm">{new Date().toLocaleDateString(`${lang}-MY`)}</p>
+      </div>
+      <p className="text-body-sm whitespace-pre-wrap">
+        {message.split('\n').slice(2, -2).join('\n')}
+      </p>
+      {areas.map(
+        (a) =>
+          a.snapshotUrl && (
+            <figure key={a.key} className="break-inside-avoid">
+              <img src={a.snapshotUrl} alt="" className="max-h-72 rounded-md" />
+              <figcaption className="text-caption">
+                {a.label || t(`areas.names.${a.areaType}`)}
+              </figcaption>
+            </figure>
+          ),
+      )}
+      <p className="text-caption">{t('sent.sheetNote')}</p>
+    </div>
+  );
+}
 
 export function Request() {
   const { t } = useTranslation('request');
@@ -920,8 +954,9 @@ export function Request() {
           </form>
         )}
 
+        {step === 'sent' && result && <RequestSheet message={result.message} areas={areas} />}
         {step === 'sent' && result && (
-          <section className="flex flex-col gap-5">
+          <section className="flex flex-col gap-5 print:hidden">
             <h1 className="font-display text-display-md">{t('sent.title')}</h1>
             <p className="text-body">{opened ? t('sent.opened') : t('sent.body')}</p>
 
@@ -982,6 +1017,10 @@ export function Request() {
                   );
                 })}
               </ul>
+              <Button type="button" variant="outline" onClick={() => window.print()}>
+                <FileDown />
+                {t('sent.pdf')}
+              </Button>
               <p className="text-caption text-muted-foreground">{t('sent.fallback')}</p>
               <Button type="button" variant="outline" onClick={() => void copyMessage()}>
                 {copied ? <Check /> : <Copy />}

@@ -35,9 +35,10 @@ export function PublicLayout({
   const column = `mx-auto w-full px-4 ${wide ? 'max-w-3xl' : 'max-w-md'}`;
   const clear = over !== undefined && !scrolled;
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col print:min-h-0">
       <header
         className={cn(
+          'print:hidden',
           over !== undefined &&
             'fixed inset-x-0 top-0 z-20 border-b transition-[background-color,border-color,color] duration-500 motion-reduce:transition-none',
           over !== undefined &&

@@ -178,7 +178,10 @@
     "opened": "Terima kasih! Kami akan membalas melalui WhatsApp tidak lama lagi.",
     "again": "Mulakan permintaan lain",
     "fallback": "Jika WhatsApp tidak terbuka, salin mesej dan hantar kepada kami secara manual.",
-    "summary": "Apa yang anda hantar"
+    "summary": "Apa yang anda hantar",
+    "pdf": "Simpan sebagai PDF",
+    "sheetTitle": "Permintaan sebut harga mengecat",
+    "sheetNote": "Ini salinan permintaan anda, bukan sebut harga."
   },
   "privacy": {
     "title": "Notis privasi",

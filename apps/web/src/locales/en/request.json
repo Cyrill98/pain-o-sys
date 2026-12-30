@@ -178,7 +178,10 @@
     "opened": "Thank you! We'll reply on WhatsApp soon.",
     "again": "Start another request",
     "fallback": "If WhatsApp doesn't open, copy the message and send it to us manually.",
-    "summary": "What you're sending"
+    "summary": "What you're sending",
+    "pdf": "Save as PDF",
+    "sheetTitle": "Painting quote request",
+    "sheetNote": "This is a copy of your request, not a quote."
   },
   "privacy": {
     "title": "Privacy notice",
