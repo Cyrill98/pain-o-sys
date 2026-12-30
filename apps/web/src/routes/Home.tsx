@@ -2,14 +2,15 @@ import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PaintedWall } from '@/components/booking/PaintedWall';
+import { PottedPlant } from '@/components/booking/PottedPlant';
 import { PublicLayout } from '@/components/booking/PublicLayout';
+import { RibbonCarousel } from '@/components/booking/RibbonCarousel';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { Button } from '@/components/ui/button';
 import { readableOn } from '@/lib/color-utils';
 import { useLang } from '@/lib/lang';
 import { useColors } from '@/lib/public-api';
 import { hexToRgb } from '@/lib/recolor';
-import { cn } from '@/lib/utils';
 
 /** The unpainted wall: bare beige cement. */
 const PLASTER = '#d9ccb6';
@@ -20,22 +21,10 @@ const SAMPLES = [
   { id: 's3', name: 'Navy', hex: '#1F2A55', family: 'blue' },
   { id: 's4', name: 'Sand', hex: '#D8C3A5', family: 'beige' },
 ];
-/** Which families are offered first, so the four look clearly different from each other. */
+/** Enough to swipe through; the full list is in the request flow. */
+const MAX_CARDS = 8;
+/** Which families are offered first, so neighbours look clearly different from each other. */
 const FAMILY_ORDER = ['green', 'blue', 'yellow', 'orange', 'red', 'beige', 'purple', 'pink'];
-// Stuck up by hand: each patch and its strip of tape sits a little differently.
-const PATCH = [
-  '-rotate-3',
-  'rotate-2 translate-y-2',
-  'rotate-1 -translate-y-1',
-  '-rotate-2 translate-y-1',
-];
-const TAPE = [
-  'left-[34%] -rotate-6',
-  'left-[62%] rotate-3',
-  'left-[55%] -rotate-2',
-  'left-[40%] rotate-6',
-];
-
 const distance = (a: string, b: string) => {
   const [x, y] = [hexToRgb(a), hexToRgb(b)];
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
@@ -53,7 +42,7 @@ function pickPatches<T extends { family: string; hex: string }>(colors: T[]) {
   const rank = (c: T) => FAMILY_ORDER.indexOf(c.family) + 1 || FAMILY_ORDER.length + 1;
   picked.sort((a, b) => rank(a) - rank(b));
   const rest = pool.filter((c) => !picked.includes(c));
-  return [...picked, ...rest].slice(0, 4);
+  return [...picked, ...rest].slice(0, MAX_CARDS);
 }
 
 export function Home() {
@@ -62,6 +51,12 @@ export function Home() {
   const colors = useColors();
   const own = colors.data?.length ? pickPatches(colors.data) : null;
   const patches = own ?? (colors.isPending ? [] : SAMPLES);
+  // The first color (a green where the list has one) opens in the middle of the ribbon, with the
+  // next brightest on either side of it and the dark ones at the ends.
+  const cards = [
+    ...patches.filter((_, i) => i > 0 && i % 2 === 0).reverse(),
+    ...patches.filter((_, i) => i === 0 || i % 2 === 1),
+  ];
   const [picked, setPicked] = useState<string | null>(null);
   // The wall arrives already painted in the first patch, a green where the list has one.
   const wall = picked ?? patches[0]?.hex ?? PLASTER;
@@ -90,29 +85,17 @@ export function Home() {
               </h1>
               <p className="mt-4 text-body font-semibold">{t('home.facts')}</p>
 
-              <ul className="mt-5 grid min-h-72 grid-cols-2 gap-x-5 gap-y-6 pt-2 md:min-h-48 md:grid-cols-4 md:pt-8 [@media(max-height:700px)]:max-md:min-h-56">
-                {patches.map((c, i) => (
-                  <li key={c.id} className={cn('relative', PATCH[i])}>
-                    <button
-                      type="button"
-                      onClick={() => setPicked(c.hex)}
-                      aria-pressed={wall === c.hex}
-                      // Selected: an outline outside the patch (the label doesn't shift). Focused
-                      // while selected: the outline moves further out, so both states show.
-                      className="flex h-32 w-full items-end rounded-sm border-2 border-white p-2 text-left text-label shadow-soft transition-transform active:scale-[0.97] aria-pressed:outline-3 aria-pressed:outline-offset-3 aria-pressed:outline-(--ring) aria-pressed:outline-solid aria-pressed:focus-visible:outline-offset-8 md:h-48 [@media(max-height:700px)]:max-md:h-24"
-                      style={{ backgroundColor: c.hex, color: readableOn(c.hex) }}
-                    >
-                      {c.name}
-                    </button>
-                    <span aria-hidden className={cn('tape -top-2.5 -translate-x-1/2', TAPE[i])} />
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 pb-6 text-body-sm">
+              <div className="min-h-72 md:min-h-76 [@media(max-height:700px)]:max-md:min-h-48">
+                {cards.length > 0 && (
+                  <RibbonCarousel cards={cards} selected={wall} onSelect={setPicked} />
+                )}
+              </div>
+              <p className="max-w-[65%] pb-6 text-body-sm">
                 {t('home.wallHint')}
                 {!own && !colors.isPending && ` ${t('home.sample')}.`}
               </p>
             </div>
+            <PottedPlant className="pointer-events-none absolute right-3 bottom-0 h-20 md:right-12 md:h-28" />
           </div>
 
           {/* Skirting line and floor: what makes the wall a wall, and where the button stands. */}
