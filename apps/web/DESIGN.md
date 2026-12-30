@@ -210,7 +210,7 @@ Headings use balanced wrapping and paragraphs pretty wrapping.
 
 A single centred column with a 16px side gutter. The request flow and visualizer are phone width (448px); home and admin widen to 768px. The home wall alone breaks out to the full viewport while its contents stay on the column. Spacing follows 4px steps: 8 to 12px between related controls, 16px card padding, 20 to 24px between fields, 40px between home sections.
 
-Phones come first. At 768px the headline grows, the home colour chips stop stretching and stay 64px wide, and full-width calls to action shrink to their content, aligned left. Long chip rows scroll sideways. The visualizer takes the whole screen, with the colour strip and actions pinned to the bottom above the safe area.
+Phones come first. At 768px the headline grows, the patches go from a two-column to a four-column row, and full-width calls to action shrink to their content, aligned left. Long chip rows scroll sideways. The visualizer takes the whole screen, with the colour strip and actions pinned to the bottom above the safe area.
 
 ## Elevation & Depth
 
@@ -227,7 +227,7 @@ The direction contract asked for shadow under patches only; the build also uses 
 
 ## Shapes
 
-Rectangles with barely softened corners: 3px on paint patches, 6px on controls, chips and badges, 8px on cards and panels, 10px on dialogs. The switch is the one fully round control. Patches and chips carry a 2px white edge, like a painted card. On the home wall the chips sit level, each with a differently angled tape strip, as if stuck up by hand; that angle belongs to the taped wall, not to forms or admin.
+Rectangles with barely softened corners: 3px on paint patches, 6px on controls, chips and badges, 8px on cards and panels, 10px on dialogs. The switch is the one fully round control. Patches carry a 2px white edge, like a painted card. On the home wall they sit a few degrees off level, each with a differently angled tape strip, as if stuck up by hand; that tilt belongs to the taped wall, not to forms or admin.
 
 ## Components
 
@@ -267,7 +267,7 @@ Public header: business name at left, EN | BM segmented switch at right (muted t
 
 ### Taped wall (signature)
 
-The home page's first screen. A full-width wall fills the height under the header, already painted (a green where the list has one; bare beige cement while the list loads), with a fine cement grain that stays over every paint colour. Along its foot sit the painted colour's name and up to 5 colour chips (112px tall, 80px tall on screens 700px tall or less), each held by a 44 by 16px strip of tape at a slightly different angle. The chips share one row, filling the width on phones and 64px wide from 768px. Under the wall, a skirting line and a primed-white floor hold the primary button. Tapping a chip rolls its colour onto the wall: a paint roller lays it in diagonal passes with ragged edges (canvas, 1900ms, easing in and out of each pass), and a colour tapped mid-stroke is painted over the unfinished one; text and focus rings change to stay readable; the chosen chip gets a 3px outline offset by 3px; a pressed chip scales to 0.97. Reduced motion paints instantly.
+The home page's first screen. A full-width wall fills the height under the header, already painted (a green where the list has one; bare beige cement while the list loads), with a fine cement grain that stays over every paint colour. Under the headline, up to 4 patches (128px tall, 192px from 768px, 96px on phones 700px tall or less) are taped to it with 64 by 22px tape strips, two to a row on phones and four from 768px. Under the wall, a skirting line and a primed-white floor hold the primary button. Tapping a patch rolls its colour onto the wall: a paint roller lays it in diagonal passes with ragged edges (canvas, 1900ms, easing in and out of each pass), and a colour tapped mid-stroke is painted over the unfinished one; text and focus rings change to stay readable; the chosen patch gets a 3px outline offset by 3px; a pressed patch scales to 0.97. Reduced motion paints instantly.
 
 ## Do's and Don'ts
 
