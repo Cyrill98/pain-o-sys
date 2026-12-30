@@ -1,3 +1,4 @@
+import { loadScaled, toBlob } from '@/lib/photo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBlocker } from 'react-router';
@@ -9,7 +10,6 @@ import { brush, feather, floodSelect, recolor, type Pixels } from '@/lib/recolor
 import { loadSegmenter, segmenterSupported, type Embedding, type Segmenter } from '@/lib/segmenter';
 import { cn } from '@/lib/utils';
 
-const MAX_SIDE = 1024;
 const MAX_HISTORY = 12;
 
 type Mode = 'tap' | 'add' | 'erase';
@@ -29,23 +29,6 @@ export interface VisualizerResult {
   mask: Uint8Array;
 }
 
-/** Load a photo, honouring its EXIF rotation, scaled so the long side is at most MAX_SIDE. */
-async function loadScaled(file: File): Promise<HTMLCanvasElement> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas;
-}
-
-const toBlob = (canvas: HTMLCanvasElement) =>
-  new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/jpeg', 0.85),
-  );
-
 /**
  * Full-screen photo visualizer: choose a photo, tap the wall, see the chosen color applied.
  * Photo mode works on every phone; a live camera preview is planned for a later phase.
@@ -53,11 +36,14 @@ const toBlob = (canvas: HTMLCanvasElement) =>
 export function Visualizer({
   colors,
   initialColorId,
+  initialPhoto,
   onDone,
   onCancel,
 }: {
   colors: Color[];
   initialColorId: string | null;
+  /** A photo already added to the area, opened straight away. */
+  initialPhoto?: Blob | null;
   onDone: (result: VisualizerResult) => void;
   onCancel: () => void;
 }) {
@@ -187,6 +173,13 @@ export function Visualizer({
       setBusy(false);
     }
   };
+
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!initialPhoto || opened.current) return;
+    opened.current = true;
+    void onFile(new File([initialPhoto], 'photo.jpg', { type: initialPhoto.type }));
+  });
 
   // Draw: the original photo, or the photo with the soft-edged mask painted in the chosen color.
   useEffect(() => {

@@ -72,7 +72,10 @@
       "300_600": "300–600 sqft",
       "600_1000": "600–1,000 sqft",
       "over_1000": "Over 1,000 sqft"
-    }
+    },
+    "addPhoto": "Add a photo",
+    "photoAlt": "Your photo",
+    "removePhoto": "Remove photo"
   },
   "colors": {
     "search": "Search name or code",
@@ -196,5 +199,9 @@
     "keepBody": "Requests are kept while we work with you and for a limited time afterwards. Photos you uploaded but did not send are deleted within a day.",
     "rightsTitle": "Your rights",
     "rightsBody": "You may ask to see, correct or delete your details at any time by contacting us on WhatsApp."
+  },
+  "undo": {
+    "removed": "{{name}} removed.",
+    "action": "Undo"
   }
 }

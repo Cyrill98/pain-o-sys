@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Check, ChevronDown, Copy, Eye, FileDown, MessageCircle, Plus, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  Eye,
+  FileDown,
+  ImagePlus,
+  MessageCircle,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import {
   AREAS_BY_PROPERTY,
   AREA_CONDITIONS,
@@ -17,6 +27,7 @@ import {
   type SizeRange,
 } from '@app/shared';
 import { Logo } from '@/components/booking/Logo';
+import { BlobImage } from '@/components/request/BlobImage';
 import { PublicLayout } from '@/components/booking/PublicLayout';
 import { Turnstile } from '@/components/booking/Turnstile';
 import { ColorPicker } from '@/components/request/ColorPicker';
@@ -27,7 +38,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { readableOn } from '@/lib/color-utils';
-import { clearDraft, loadDraft, saveDraft } from '@/lib/draft';
+import { clearDraft, clearSent, loadDraft, loadSent, saveDraft, saveSent } from '@/lib/draft';
+import { loadScaled, toBlob } from '@/lib/photo';
 import { useErrorMessage } from '@/lib/errors';
 import { useLang } from '@/lib/lang';
 import {
@@ -77,6 +89,13 @@ interface Draft {
   contact: typeof EMPTY_CONTACT;
   consent: boolean;
   homeColor?: string | null;
+  /** Filled-in areas the chosen property doesn't offer, kept in case they switch back. */
+  shelved?: AreaDraft[];
+}
+
+interface Sent {
+  result: CreateRequestResponse;
+  areas: AreaDraft[];
 }
 
 type FieldKey = 'name' | 'phone' | 'visit' | 'consent' | 'check';
@@ -108,7 +127,7 @@ const newArea = (areaType: AreaType): AreaDraft => ({
 
 /**
  * The page "Save as PDF" prints, hidden on screen: the request as it was sent, with the color
- * previews. The message's greeting (first two lines) and painter-only link (last two) are left off.
+ * previews and photos. The message's greeting (first two lines) and painter-only link (last two) are left off.
  */
 function RequestSheet({ message, areas }: { message: string; areas: AreaDraft[] }) {
   const { t } = useTranslation('request');
@@ -125,9 +144,9 @@ function RequestSheet({ message, areas }: { message: string; areas: AreaDraft[] 
       </p>
       {areas.map(
         (a) =>
-          a.snapshotUrl && (
+          (a.snapshot ?? a.original) && (
             <figure key={a.key} className="break-inside-avoid">
-              <img src={a.snapshotUrl} alt="" className="max-h-72 rounded-md" />
+              <BlobImage blob={(a.snapshot ?? a.original)!} className="max-h-72 rounded-md" />
               <figcaption className="text-caption">
                 {a.label || t(`areas.names.${a.areaType}`)}
               </figcaption>
@@ -155,8 +174,10 @@ export function Request() {
   // The color chosen on the home wall. It fills in the first area.
   const [picked] = useState(() => (location.state as { colorId?: string } | null)?.colorId ?? null);
   const [homeColor, setHomeColor] = useState(picked);
+  const [reloadedSent] = useState(() => params.get('step') === 'sent');
   const [property, setProperty] = useState<PropertyType | null>(null);
   const [areas, setAreas] = useState<AreaDraft[]>([]);
+  const [shelved, setShelved] = useState<AreaDraft[]>([]);
   const [contact, setContact] = useState(EMPTY_CONTACT);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [consent, setConsent] = useState(false);
@@ -169,6 +190,8 @@ export function Request() {
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{ area: AreaDraft; index: number } | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
 
   // Free object URLs of preview thumbnails when leaving the page.
@@ -202,18 +225,26 @@ export function Request() {
   // Bring back an unfinished request, then keep it saved while the guest works.
   useEffect(() => {
     let cancelled = false;
-    void loadDraft<Draft>().then((draft) => {
+    const withThumbnail = (a: AreaDraft) => {
+      const url = a.snapshot ? URL.createObjectURL(a.snapshot) : null;
+      if (url) urls.current.push(url);
+      return { ...a, snapshotUrl: url };
+    };
+    // Only a reload of the last screen brings it back; a new visit starts a new request.
+    const last = reloadedSent ? loadSent<Sent>() : Promise.resolve(null);
+    void Promise.all([last, loadDraft<Draft>()]).then(([sent, draft]) => {
       if (cancelled) return;
-      if (draft) {
+      if (sent) {
+        setAreas(sent.areas.map(withThumbnail));
+        setResult(sent.result);
+      } else if (draft) {
         setProperty(draft.property);
+        setShelved(draft.shelved ?? []);
         setAreas(
-          draft.areas.map((a) => {
-            const url = a.snapshot ? URL.createObjectURL(a.snapshot) : null;
-            if (url) urls.current.push(url);
+          draft.areas.map((a) =>
             // Drafts saved before size ranges only have the typed number.
-            const sizeChoice = a.sizeChoice ?? (a.sizeSqft ? 'exact' : '');
-            return { ...a, sizeChoice, snapshotUrl: url };
-          }),
+            withThumbnail({ ...a, sizeChoice: a.sizeChoice ?? (a.sizeSqft ? 'exact' : '') }),
+          ),
         );
         // Older drafts may lack newer fields.
         setContact({ ...EMPTY_CONTACT, ...draft.contact });
@@ -230,7 +261,7 @@ export function Request() {
     return () => {
       cancelled = true;
     };
-  }, [picked]);
+  }, [picked, reloadedSent]);
 
   useEffect(() => {
     if (!restored || result || !property) return;
@@ -240,11 +271,12 @@ export function Request() {
         areas: areas.map((a) => ({ ...a, snapshotUrl: null })),
         contact,
         homeColor,
+        shelved: shelved.map((a) => ({ ...a, snapshotUrl: null })),
         consent,
       });
     }, 300);
     return () => clearTimeout(timer);
-  }, [restored, result, property, areas, contact, consent, homeColor]);
+  }, [restored, result, property, areas, contact, consent, homeColor, shelved]);
 
   useEffect(() => {
     top.current?.scrollIntoView({ block: 'start' });
@@ -253,20 +285,73 @@ export function Request() {
   const update = (key: string, patch: Partial<AreaDraft>) =>
     setAreas((list) => list.map((a) => (a.key === key ? { ...a, ...patch } : a)));
 
+  const thumbnail = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    urls.current.push(url);
+    return url;
+  };
+
   const chooseProperty = (p: PropertyType) => {
-    if (p !== property) setAreas([]);
+    if (p !== property) {
+      // Each property offers its own areas. Nothing is thrown away: the rest wait on the shelf.
+      const offered: readonly AreaType[] = AREAS_BY_PROPERTY[p];
+      const all = [...areas, ...shelved.map((x) => ({ ...x, snapshotUrl: thumbnailOf(x) }))];
+      setAreas(all.filter((x) => offered.includes(x.areaType)));
+      setShelved(all.filter((x) => !offered.includes(x.areaType)));
+      setRemoved(null);
+    }
     setProperty(p);
     push({ step: 'areas' });
   };
 
-  const toggleArea = (type: AreaType) =>
+  const thumbnailOf = (a: AreaDraft) =>
+    a.snapshotUrl ?? (a.snapshot ? thumbnail(a.snapshot) : null);
+
+  /** Removes an area, keeping it for Undo if anything had been filled in. */
+  const removeArea = (key: string) => {
+    const index = areas.findIndex((x) => x.key === key);
+    const area = areas[index];
+    if (!area) return;
+    const filled = area.label || area.colorId || area.sizeChoice || area.original;
+    setRemoved(filled ? { area, index } : null);
+    setAreas((list) => list.filter((x) => x.key !== key));
+  };
+  const undoRemove = () => {
+    if (!removed) return;
     setAreas((list) =>
-      list.some((a) => a.areaType === type)
-        ? list.filter((a) => a.areaType !== type)
-        : list.length >= MAX_AREAS
-          ? list
-          : [...list, { ...newArea(type), colorId: list.length ? null : homeColor }],
+      list.length >= MAX_AREAS
+        ? list
+        : [...list.slice(0, removed.index), removed.area, ...list.slice(removed.index)],
     );
+    setRemoved(null);
+  };
+
+  const toggleArea = (type: AreaType) => {
+    const found = areas.find((a) => a.areaType === type);
+    if (found) {
+      // Unticking removes every area of this type; Undo brings back the first.
+      removeArea(found.key);
+      setAreas((list) => list.filter((a) => a.areaType !== type));
+      return;
+    }
+    setAreas((list) =>
+      list.length >= MAX_AREAS
+        ? list
+        : [...list, { ...newArea(type), colorId: list.length ? null : homeColor }],
+    );
+  };
+
+  /** A photo of the wall as it is, without painting it. */
+  const addPhoto = async (key: string, file: File | undefined) => {
+    if (!file) return;
+    setPhotoError(null);
+    try {
+      const original = await toBlob(await loadScaled(file));
+      update(key, { original, mask: null, snapshot: null, snapshotUrl: null });
+    } catch {
+      setPhotoError(key);
+    }
+  };
 
   const duplicate = (a: AreaDraft) =>
     setAreas((list) => {
@@ -275,12 +360,6 @@ export function Request() {
       const copy = { ...newArea(a.areaType), exterior: a.exterior, condition: a.condition };
       return [...list.slice(0, i + 1), copy, ...list.slice(i + 1)];
     });
-
-  const thumbnail = (blob: Blob) => {
-    const url = URL.createObjectURL(blob);
-    urls.current.push(url);
-    return url;
-  };
 
   const onPreview = (areaKey: string, r: VisualizerResult) => {
     update(areaKey, {
@@ -380,8 +459,9 @@ export function Request() {
         })),
       });
       setResult(res);
+      void saveSent<Sent>({ result: res, areas: areas.map((a) => ({ ...a, snapshotUrl: null })) });
       void clearDraft();
-      setParams({}, { replace: true });
+      setParams({ step: 'sent' }, { replace: true });
     } catch (err) {
       setError(err);
       setToken('');
@@ -437,7 +517,7 @@ export function Request() {
           </nav>
         )}
 
-        {step === 'property' && (
+        {step === 'property' && (restored || !reloadedSent) && (
           <section className="flex flex-col gap-4">
             <h1 className="font-display text-display-md">{t('property.title')}</h1>
             {colorOf(homeColor) && (
@@ -546,7 +626,7 @@ export function Request() {
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            onClick={() => setAreas((l) => l.filter((x) => x.key !== a.key))}
+                            onClick={() => removeArea(a.key)}
                             aria-label={t('details.removeArea')}
                           >
                             <Trash2 />
@@ -648,6 +728,46 @@ export function Request() {
                       </Button>
                     )}
 
+                    {!a.snapshotUrl && (
+                      <div className="flex flex-col gap-2">
+                        {a.original ? (
+                          <>
+                            <BlobImage
+                              blob={a.original}
+                              alt={t('details.photoAlt')}
+                              className="w-full rounded-md border border-line"
+                            />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => update(a.key, { original: null, mask: null })}
+                            >
+                              {t('details.removePhoto')}
+                            </Button>
+                          </>
+                        ) : (
+                          <label className="inline-flex min-h-tap cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input bg-card px-4 text-label focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
+                            <ImagePlus className="size-5" aria-hidden />
+                            {t('details.addPhoto')}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              onChange={(e) => {
+                                void addPhoto(a.key, e.target.files?.[0]);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                        )}
+                        {photoError === a.key && (
+                          <p role="alert" className="text-body-sm text-danger">
+                            {t('visualizer.loadFailed')}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     <Field
                       label={t('details.size')}
                       hint={t('details.sizeHint')}
@@ -728,6 +848,26 @@ export function Request() {
               </Button>
             </div>
           </section>
+        )}
+
+        {removed && (step === 'areas' || step === 'details') && (
+          <div
+            role="status"
+            className="sticky bottom-3 z-10 mt-4 flex items-center justify-between gap-3 rounded-md bg-ink px-4 py-2 text-body-sm text-card shadow-soft"
+          >
+            <span>
+              {t('undo.removed', {
+                name: removed.area.label || t(`areas.names.${removed.area.areaType}`),
+              })}
+            </span>
+            <button
+              type="button"
+              className="min-h-tap px-3 font-semibold underline"
+              onClick={undoRemove}
+            >
+              {t('undo.action')}
+            </button>
+          </div>
         )}
 
         {step === 'contact' && (
@@ -1030,7 +1170,7 @@ export function Request() {
             </section>
 
             <Button asChild variant="ghost">
-              <Link to={`/${lang}`} reloadDocument>
+              <Link to={`/${lang}`} reloadDocument onClick={() => void clearSent()}>
                 {t('sent.again')}
               </Link>
             </Button>
@@ -1042,6 +1182,7 @@ export function Request() {
         <Visualizer
           colors={colors}
           initialColorId={previewArea.colorId}
+          initialPhoto={previewArea.snapshot ? null : previewArea.original}
           onCancel={() => goBack('details')}
           onDone={(r) => onPreview(previewArea.key, r)}
         />

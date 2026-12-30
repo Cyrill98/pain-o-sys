@@ -72,7 +72,10 @@
       "300_600": "300–600 kaki persegi",
       "600_1000": "600–1,000 kaki persegi",
       "over_1000": "Lebih 1,000 kaki persegi"
-    }
+    },
+    "addPhoto": "Tambah gambar",
+    "photoAlt": "Gambar anda",
+    "removePhoto": "Buang gambar"
   },
   "colors": {
     "search": "Cari nama atau kod",
@@ -196,5 +199,9 @@
     "keepBody": "Permintaan disimpan sepanjang kami berurusan dengan anda dan untuk tempoh terhad selepas itu. Gambar yang dimuat naik tetapi tidak dihantar dipadam dalam masa sehari.",
     "rightsTitle": "Hak anda",
     "rightsBody": "Anda boleh meminta untuk melihat, membetulkan atau memadam butiran anda pada bila-bila masa dengan menghubungi kami melalui WhatsApp."
+  },
+  "undo": {
+    "removed": "{{name}} dibuang.",
+    "action": "Buat asal"
   }
 }
