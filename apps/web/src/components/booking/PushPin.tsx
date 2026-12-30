@@ -15,7 +15,7 @@ export function PushPin({ angle }: { angle: number }) {
   const side = `url(#${id}side)`;
   const top = `url(#${id}top)`;
   return (
-    <svg aria-hidden className="note-pin" viewBox="0 0 60 66" width="54" height="59">
+    <svg aria-hidden className="note-pin" viewBox="0 0 60 66" width="60" height="66">
       <defs>
         {/* Round plastic: dark edges, one narrow glint left of centre, light bounced back right. */}
         <linearGradient id={`${id}side`}>
@@ -50,27 +50,29 @@ export function PushPin({ angle }: { angle: number }) {
 
       <g transform={`rotate(${angle} 30 60)`}>
         <path d="M28.6 39 H31.4 L30.3 60 H29.7 Z" fill={`url(#${id}steel)`} />
-        {/* Base flange */}
-        <path d="M20 35 V38 A10 3 0 0 0 40 38 V35 Z" fill={side} />
-        <ellipse cx="30" cy="35" rx="10" ry="3" fill={top} />
-        {/* Waisted body */}
-        <path
-          d="M23.5 35 C26 30 26 25 22.5 20 H37.5 C34 25 34 30 36.5 35 A6.5 2 0 0 1 23.5 35 Z"
-          fill={side}
-        />
-        {/* Grip */}
-        <path d="M20.5 14 V19 A9.5 3.2 0 0 0 39.5 19 V14 Z" fill={side} />
-        <ellipse cx="30" cy="14" rx="9.5" ry="3.2" fill={top} />
-        <ellipse
-          cx="30"
-          cy="14"
-          rx="9"
-          ry="2.8"
-          fill="none"
-          stroke="#fff"
-          strokeOpacity="0.35"
-          strokeWidth="0.6"
-        />
+        <g transform="translate(0 8)">
+          {/* Base flange */}
+          <path d="M20 35 V38 A10 3 0 0 0 40 38 V35 Z" fill={side} />
+          <ellipse cx="30" cy="35" rx="10" ry="3" fill={top} />
+          {/* Waisted body */}
+          <path
+            d="M23.5 35 C26 30 26 25 22.5 20 H37.5 C34 25 34 30 36.5 35 A6.5 2 0 0 1 23.5 35 Z"
+            fill={side}
+          />
+          {/* Grip */}
+          <path d="M20.5 14 V19 A9.5 3.2 0 0 0 39.5 19 V14 Z" fill={side} />
+          <ellipse cx="30" cy="14" rx="9.5" ry="3.2" fill={top} />
+          <ellipse
+            cx="30"
+            cy="14"
+            rx="9"
+            ry="2.8"
+            fill="none"
+            stroke="#fff"
+            strokeOpacity="0.35"
+            strokeWidth="0.6"
+          />
+        </g>
       </g>
       {/* The hole the needle makes. */}
       <ellipse cx="30" cy="60" rx="1.8" ry="0.9" fill="#14202b" opacity="0.45" />

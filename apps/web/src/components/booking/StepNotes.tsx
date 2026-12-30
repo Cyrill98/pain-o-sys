@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PushPin } from '@/components/booking/PushPin';
 
 /** No two pins are pushed in at quite the same lean. */
-const PIN_ANGLES = [22, -18, 14];
+const PIN_ANGLES = [9, -7, 6];
 
 /**
  * True until the list is scrolled into view, then false for good. Starts false when there is
