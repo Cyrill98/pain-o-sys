@@ -6,6 +6,7 @@ import { PaintedWall } from '@/components/booking/PaintedWall';
 import { PottedPlant } from '@/components/booking/PottedPlant';
 import { PublicLayout } from '@/components/booking/PublicLayout';
 import { RibbonCarousel } from '@/components/booking/RibbonCarousel';
+import { StepNotes } from '@/components/booking/StepNotes';
 import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { Button } from '@/components/ui/button';
 import { readableOn } from '@/lib/color-utils';
@@ -120,19 +121,10 @@ export function Home() {
         </section>
 
         <section aria-labelledby="how" className="flex flex-col gap-4">
-          <h2 id="how" className="font-display text-display-md">
+          <h2 id="how" className="text-center font-display text-display-md">
             {t('home.howTitle')}
           </h2>
-          <ol className="flex flex-col divide-y divide-line border-y border-line">
-            {[t('home.step1'), t('home.step2'), t('home.step3')].map((step, i) => (
-              <li key={step} className="flex items-baseline gap-4 py-4">
-                <span aria-hidden className="font-display text-display-md tabular-nums">
-                  {i + 1}
-                </span>
-                <span className="text-body">{step}</span>
-              </li>
-            ))}
-          </ol>
+          <StepNotes steps={[t('home.step1'), t('home.step2'), t('home.step3')]} />
         </section>
 
         <section aria-labelledby="promise">

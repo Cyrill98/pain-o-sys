@@ -310,3 +310,161 @@ p {
     transition: none;
   }
 }
+
+/*
+ * "How it works": three numbered notes, each hung by a strip of coloured tape. The pastels belong
+ * to these notes only. On a phone they zigzag down the column; from tablet up they hang in a row.
+ */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  padding-top: 1.25rem;
+}
+.note {
+  --tilt: -2.5deg;
+  --wash: #fbe9e4;
+  --tint: #f7d5cc;
+  --deep: #933621;
+  --tape: #d9735c;
+  width: min(88%, 20rem);
+  transform-origin: 50% 0;
+}
+.note:nth-child(3n + 2) {
+  --tilt: 2.2deg;
+  --wash: #e8f3e5;
+  --tint: #cfe7cc;
+  --deep: #25602c;
+  --tape: #5fae66;
+  align-self: flex-end;
+}
+.note:nth-child(3n) {
+  --tilt: -1.6deg;
+  --wash: #fcf3cf;
+  --tint: #f8e6a0;
+  --deep: #6b5400;
+  --tape: #dcc254;
+}
+.note-card {
+  position: relative;
+  height: 100%;
+  padding: 10px;
+  border-radius: var(--radius-xl);
+  background: #fdfefc;
+  box-shadow: var(--shadow-soft-value);
+  rotate: var(--tilt);
+  transform-origin: 50% 0;
+}
+.note-face {
+  display: flex;
+  height: 100%;
+  min-height: 8.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(165deg, var(--wash), var(--tint));
+}
+.note-number {
+  color: var(--deep);
+  font-family: var(--font-display);
+  font-size: var(--text-display-md);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.note-tape {
+  position: absolute;
+  z-index: 1;
+  top: -22px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 58px;
+  rotate: calc(var(--tilt) * -3);
+  background:
+    linear-gradient(112deg, transparent 42%, rgba(255, 255, 255, 0.4) 48%, transparent 56%),
+    color-mix(in srgb, var(--tape) 72%, transparent);
+  box-shadow: 0 1px 2px rgba(20, 32, 43, 0.18);
+  /* Torn across at both ends. */
+  clip-path: polygon(
+    0 4%,
+    22% 0,
+    45% 5%,
+    70% 1%,
+    100% 4%,
+    100% 96%,
+    76% 100%,
+    52% 95%,
+    28% 99%,
+    0 95%
+  );
+}
+@media (min-width: 48rem) {
+  .notes {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 1.5rem;
+    padding-bottom: 1.25rem; /* room for the middle note, which hangs lower */
+  }
+  .note {
+    flex: 1;
+    width: auto;
+  }
+  .note:nth-child(3n + 2) {
+    align-self: stretch;
+    margin-top: 1.25rem;
+    margin-bottom: -1.25rem;
+  }
+}
+
+/*
+ * The notes go up one after another: each swings from its tape into place, then the tape is
+ * pressed down. Under reduced motion they are simply there.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .note {
+    transition:
+      opacity 300ms ease-out,
+      translate 600ms cubic-bezier(0.16, 1, 0.3, 1),
+      rotate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .note-tape {
+    transition:
+      opacity 150ms ease-out 260ms,
+      scale 320ms cubic-bezier(0.16, 1, 0.3, 1) 260ms;
+  }
+  .note:nth-child(2),
+  .note:nth-child(2) .note-tape {
+    transition-delay: 150ms, 150ms, 150ms;
+  }
+  .note:nth-child(3),
+  .note:nth-child(3) .note-tape {
+    transition-delay: 300ms, 300ms, 300ms;
+  }
+  .note:nth-child(2) .note-tape {
+    transition-delay: 410ms;
+  }
+  .note:nth-child(3) .note-tape {
+    transition-delay: 560ms;
+  }
+  .notes[data-waiting] .note {
+    opacity: 0;
+    translate: 0 28px;
+    rotate: calc(var(--tilt) * 3);
+    transition: none;
+  }
+  .notes[data-waiting] .note-tape {
+    opacity: 0;
+    scale: 1.35;
+    transition: none;
+  }
+  /* A hanging note straightens a little under the pointer. The list item stays put. */
+  .note-card {
+    transition: rotate 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .note:hover .note-card {
+      rotate: calc(var(--tilt) * 0.3);
+    }
+  }
+}

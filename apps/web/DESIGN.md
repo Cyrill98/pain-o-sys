@@ -178,7 +178,7 @@ A quiet, cool-neutral room built so that paint reads true.
 
 Paint colours are data from the painter's list and are not system tokens. The four built-in home samples are placeholders, labelled as samples.
 
-**The Paint Is The Colour Rule.** Saturated colour on screen comes from paint: patches, swatches, the painted wall and photos. Interface chrome stays ink, plaster grey and tape.
+**The Paint Is The Colour Rule.** Saturated colour on screen comes from paint: patches, swatches, the painted wall and photos. Interface chrome stays ink, plaster grey and tape. One exception: the three "How it works" notes use quiet pastels (rose, green, butter) with matching tape.
 
 **The Readable On Paint Rule.** Text, focus rings and selection outlines placed on a paint colour are computed from that colour (ink or white by contrast, black if neither reaches 4.5:1), never fixed.
 
@@ -290,4 +290,4 @@ The home page's first screen. A full-width wall fills the height under the heade
 - **Don't** use hard offset shadows.
 - The home wall's potted plant is the one decoration in colour that is not paint.
 - **Don't** use stock interior photos or invented job photos as the painter's work.
-- **Don't** add a second authored animation that competes with the paint roll.
+- **Don't** add a second authored animation that competes with the paint roll. The "How it works" notes going up once, below the first screen, is allowed.
