@@ -3,17 +3,18 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
 
-// Tenang: pill buttons, 48px tap height (h-tap), 20px side padding, label-weight text.
+// Outlined pills on a solid ink shadow (.btn-raised in index.css); pressing sinks them into it.
+// 48px tap height (h-tap), 20px side padding, label-weight text.
 // Focus uses the global Tenang ring (index.css), so no ring classes here.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 aria-invalid:outline-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 aria-invalid:outline-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        outline: 'border border-input bg-card text-foreground hover:bg-accent',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        default: 'btn-raised bg-card text-foreground hover:bg-accent',
+        destructive: 'btn-raised bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        outline: 'btn-raised btn-raised-low bg-card text-foreground hover:bg-accent',
+        secondary: 'btn-raised btn-raised-low bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-brand-text hover:bg-accent',
         link: 'text-brand-text underline-offset-4 hover:underline',
       },

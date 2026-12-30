@@ -207,6 +207,32 @@ p {
   text-wrap: pretty;
 }
 
+/* A button standing on a solid ink shadow, down and to the right. Pressing it sinks it in. */
+@layer components {
+  .btn-raised {
+    --drop-x: 3px;
+    --drop-y: 5px;
+    border: 1.5px solid var(--ink);
+    box-shadow: var(--drop-x) var(--drop-y) 0 var(--ink);
+  }
+  .btn-raised-low {
+    --drop-x: 2px;
+    --drop-y: 3px;
+  }
+  .btn-raised:active {
+    translate: var(--drop-x) var(--drop-y);
+    box-shadow: 0 0 0 var(--ink);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn-raised {
+    transition:
+      translate 90ms ease-out,
+      box-shadow 90ms ease-out,
+      background-color 150ms;
+  }
+}
+
 /* A strip of masking tape holding a paint patch. */
 .tape {
   position: absolute;

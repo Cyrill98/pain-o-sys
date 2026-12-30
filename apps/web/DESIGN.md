@@ -77,15 +77,15 @@ spacing:
   tap: '48px'
 components:
   button-primary:
-    backgroundColor: '{colors.ink}'
-    textColor: '{colors.on-ink}'
-    rounded: '{rounded.md}'
+    backgroundColor: '{colors.card}'
+    textColor: '{colors.ink}'
+    rounded: '999px'
     height: '48px'
     padding: '0 20px'
   button-outline:
     backgroundColor: '{colors.card}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.md}'
+    rounded: '999px'
     height: '48px'
     padding: '0 20px'
   button-outline-hover:
@@ -93,7 +93,7 @@ components:
   button-destructive:
     backgroundColor: '{colors.danger}'
     textColor: '{colors.on-ink}'
-    rounded: '{rounded.md}'
+    rounded: '999px'
     height: '48px'
   input:
     backgroundColor: '{colors.card}'
@@ -154,7 +154,7 @@ A quiet, cool-neutral room built so that paint reads true.
 
 ### Primary
 
-- **Deep Ink** (ink): text, solid primary buttons, focus ring, selection borders. Paper White (on-ink) sits on it.
+- **Deep Ink** (ink): text, button outlines and shadows, focus ring, selection borders. Paper White (on-ink) sits on it.
 
 ### Secondary
 
@@ -223,7 +223,7 @@ Mostly flat, built from tonal steps: plaster page, recessed fills, primed-white 
 
 The direction contract asked for shadow under patches only; the build also uses it on cards and raised panels.
 
-**The One Shadow Rule.** There is a single soft two-layer shadow. Depth beyond it comes from tonal steps and borders.
+**The One Shadow Rule.** There is a single soft two-layer shadow. Depth beyond it comes from tonal steps and borders. The exception is buttons: a solid ink shadow (3px right, 5px down; 2px and 3px on outline and secondary).
 
 ## Shapes
 
@@ -233,11 +233,12 @@ Rectangles with barely softened corners: 3px on paint patches, 6px on controls, 
 
 ### Buttons
 
-Solid, plain and thumb-sized.
+Outlined pills on a solid shadow, thumb-sized.
 
-- **Shape:** 6px corners, 48px high (40px compact, 56px large), 20px side padding, semibold 16px.
-- **Primary:** ink fill, white text; hover at 90% ink.
-- **Outline:** primed white with control-grey border; hover pale tape. Secondary, ghost, destructive and link variants exist.
+- **Shape:** full pill, 48px high (40px compact, 56px large), 20px side padding, semibold 16px, 1.5px ink outline.
+- **Shadow:** solid ink, 3px right and 5px down (2px and 3px on outline and secondary); pressing sinks the button into it.
+- **Primary and outline:** primed white with ink text; hover pale tape.
+- **Destructive:** error red with white text. Ghost and link buttons have no outline or shadow.
 - **Focus / Disabled:** global 3px ink outline; disabled at 50% opacity.
 
 ### Chips and segments
@@ -286,8 +287,8 @@ The home page's first screen. A full-width wall fills the height under the heade
 - **Don't** add a dark theme.
 - **Don't** tint chrome with a decorative accent that competes with the swatches.
 - **Don't** put gradients or glazes over a paint colour. The one texture is the home wall's own grain, in light and shade only; patches and swatches stay flat.
-- **Don't** use pill-shaped buttons, chips or badges; the full round belongs to the switch.
-- **Don't** use hard offset shadows.
+- **Don't** use pill-shaped chips or badges; the full round belongs to buttons and the switch.
+- **Don't** use hard offset shadows on anything but buttons.
 - The home wall's potted plant is the one decoration in colour that is not paint.
 - **Don't** use stock interior photos or invented job photos as the painter's work.
 - **Don't** add a second authored animation that competes with the paint roll. The "How it works" notes going up once, below the first screen, is allowed.
