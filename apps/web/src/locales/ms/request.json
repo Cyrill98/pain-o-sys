@@ -169,7 +169,15 @@
       "visit": "Pilih hari ini atau tarikh selepasnya."
     },
     "visitDate": "Tarikh",
-    "visitTime": "Masa"
+    "visitTime": "Waktu",
+    "about": "Maklumat hubungan",
+    "periods": {
+      "morning": "Pagi",
+      "afternoon": "Tengah hari",
+      "evening": "Petang"
+    },
+    "visit": "Lawatan tapak",
+    "noVisit": "Tiada hari dipilih"
   },
   "sent": {
     "title": "Hampir siap!",

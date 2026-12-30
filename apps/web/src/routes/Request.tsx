@@ -37,7 +37,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { readableOn } from '@/lib/color-utils';
 import { clearDraft, clearSent, loadDraft, loadSent, saveDraft, saveSent } from '@/lib/draft';
 import { loadScaled, toBlob } from '@/lib/photo';
 import { useErrorMessage } from '@/lib/errors';
@@ -72,6 +71,8 @@ interface AreaDraft {
   snapshotUrl: string | null;
   mask: Uint8Array | null;
 }
+
+const PERIODS = ['morning', 'afternoon', 'evening'] as const;
 
 const EMPTY_CONTACT = {
   name: '',
@@ -392,6 +393,13 @@ export function Request() {
 
   const colorOf = (id: string | null): Color | undefined => colors.find((c) => c.id === id);
   const previewCount = areas.filter((a) => a.snapshot).length;
+  // Drafts saved before the time buttons hold a clock time, which is left out.
+  const period = PERIODS.find((p) => p === contact.visitTime);
+  const visitText = formatVisit(
+    contact.visitDate,
+    period ? t(`contact.periods.${period}`) : '',
+    lang,
+  );
   // The spam-check key comes from the server, so it can be set without rebuilding the app.
   const siteKey = settings.data?.turnstileSiteKey ?? null;
   const needsToken = Boolean(siteKey);
@@ -439,7 +447,7 @@ export function Request() {
         phone: contact.phone,
         town: contact.town,
         address: contact.address,
-        preferredDates: formatVisit(contact.visitDate, contact.visitTime, lang),
+        preferredDates: visitText,
         notes: contact.notes,
         propertyType: property,
         lang,
@@ -874,98 +882,77 @@ export function Request() {
           <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-5" noValidate>
             <h1 className="font-display text-display-md">{t('contact.title')}</h1>
 
-            <div className="rounded-md bg-brand-soft px-4 py-3 text-body-sm">
-              <p className="text-label">{t('contact.summary')}</p>
-              <p>
-                {property && t(`property.options.${property}`)} ·{' '}
-                {t('contact.areasCount', { count: areas.length })}
-                {previewCount > 0 && ` · ${t('contact.previews', { count: previewCount })}`}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {areas.map((a) => {
-                  const c = colorOf(a.colorId);
-                  return (
-                    <li
-                      key={a.key}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-card px-2.5 py-1 text-caption"
-                    >
-                      <span
-                        aria-hidden
-                        className="size-3 rounded-md border border-line"
-                        style={{
-                          backgroundColor: c?.hex ?? 'transparent',
-                          color: c ? readableOn(c.hex) : undefined,
-                        }}
-                      />
-                      {a.label || t(`areas.names.${a.areaType}`)}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <Card>
+              <CardContent className="flex flex-col gap-5">
+                <h2 className="text-title">{t('contact.about')}</h2>
+                <Field label={t('contact.name')} htmlFor="c-name" error={fieldErrors.name}>
+                  <Input
+                    id="c-name"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    aria-describedby={fieldErrors.name ? 'c-name-error' : undefined}
+                    autoComplete="name"
+                    maxLength={80}
+                    value={contact.name}
+                    onChange={(e) => {
+                      setContact({ ...contact, name: e.target.value });
+                      clearError('name');
+                    }}
+                    required
+                  />
+                </Field>
+                <Field
+                  label={t('contact.phone')}
+                  hint={t('contact.phoneHelp')}
+                  htmlFor="c-phone"
+                  error={fieldErrors.phone}
+                >
+                  <Input
+                    id="c-phone"
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? 'c-phone-error' : undefined}
+                    onBlur={() => {
+                      if (contact.phone.trim())
+                        setFieldErrors((e) => ({ ...e, phone: phoneError() }));
+                    }}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="012-345 6789"
+                    value={contact.phone}
+                    onChange={(e) => {
+                      setContact({ ...contact, phone: e.target.value });
+                      clearError('phone');
+                    }}
+                    required
+                  />
+                </Field>
+                <Field label={t('contact.town')} htmlFor="c-town">
+                  <Input
+                    id="c-town"
+                    autoComplete="address-level2"
+                    maxLength={80}
+                    value={contact.town}
+                    onChange={(e) => setContact({ ...contact, town: e.target.value })}
+                  />
+                </Field>
+                <Field label={t('contact.address')} htmlFor="c-address">
+                  <Input
+                    id="c-address"
+                    autoComplete="street-address"
+                    maxLength={200}
+                    value={contact.address}
+                    onChange={(e) => setContact({ ...contact, address: e.target.value })}
+                  />
+                </Field>
+              </CardContent>
+            </Card>
 
-            <Field label={t('contact.name')} htmlFor="c-name" error={fieldErrors.name}>
-              <Input
-                id="c-name"
-                aria-invalid={Boolean(fieldErrors.name)}
-                aria-describedby={fieldErrors.name ? 'c-name-error' : undefined}
-                autoComplete="name"
-                maxLength={80}
-                value={contact.name}
-                onChange={(e) => {
-                  setContact({ ...contact, name: e.target.value });
-                  clearError('name');
-                }}
-                required
-              />
-            </Field>
-            <Field
-              label={t('contact.phone')}
-              hint={t('contact.phoneHelp')}
-              htmlFor="c-phone"
-              error={fieldErrors.phone}
-            >
-              <Input
-                id="c-phone"
-                aria-invalid={Boolean(fieldErrors.phone)}
-                aria-describedby={fieldErrors.phone ? 'c-phone-error' : undefined}
-                onBlur={() => {
-                  if (contact.phone.trim()) setFieldErrors((e) => ({ ...e, phone: phoneError() }));
-                }}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="012-345 6789"
-                value={contact.phone}
-                onChange={(e) => {
-                  setContact({ ...contact, phone: e.target.value });
-                  clearError('phone');
-                }}
-                required
-              />
-            </Field>
-            <Field label={t('contact.town')} htmlFor="c-town">
-              <Input
-                id="c-town"
-                autoComplete="address-level2"
-                maxLength={80}
-                value={contact.town}
-                onChange={(e) => setContact({ ...contact, town: e.target.value })}
-              />
-            </Field>
-            <Field label={t('contact.address')} htmlFor="c-address">
-              <Input
-                id="c-address"
-                autoComplete="street-address"
-                maxLength={200}
-                value={contact.address}
-                onChange={(e) => setContact({ ...contact, address: e.target.value })}
-              />
-            </Field>
-            <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-label">{t('contact.dates')}</legend>
-              <div className="flex flex-wrap items-start gap-3">
-                <div className="min-w-44 flex-1">
+            <Card>
+              <CardContent>
+                <fieldset className="flex flex-col gap-4">
+                  <legend className="float-left mb-4 w-full text-title">
+                    {t('contact.dates')}
+                  </legend>
                   <Field
                     label={t('contact.visitDate')}
                     htmlFor="c-visit-date"
@@ -984,30 +971,105 @@ export function Request() {
                       }}
                     />
                   </Field>
+                  <div
+                    role="group"
+                    aria-label={t('contact.visitTime')}
+                    className="flex flex-col gap-2"
+                  >
+                    <span className="text-label">{t('contact.visitTime')}</span>
+                    <div className="flex gap-2">
+                      {PERIODS.map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          aria-pressed={contact.visitTime === p}
+                          disabled={!contact.visitDate}
+                          onClick={() =>
+                            setContact({ ...contact, visitTime: contact.visitTime === p ? '' : p })
+                          }
+                          className={cn(
+                            'inline-flex min-h-tap flex-1 items-center justify-center rounded-md border px-2 text-label transition-colors disabled:opacity-50',
+                            contact.visitTime === p && contact.visitDate
+                              ? 'border-ink bg-brand-soft text-ink'
+                              : 'border-input enabled:hover:bg-accent',
+                          )}
+                        >
+                          {t(`contact.periods.${p}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-caption text-muted-foreground">{t('contact.datesHelp')}</p>
+                </fieldset>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent>
+                <Field label={t('contact.notes')} htmlFor="c-notes">
+                  <Textarea
+                    id="c-notes"
+                    maxLength={600}
+                    value={contact.notes}
+                    onChange={(e) => setContact({ ...contact, notes: e.target.value })}
+                  />
+                </Field>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="flex flex-col gap-4">
+                <div>
+                  <h2 className="text-title">{t('contact.summary')}</h2>
+                  <p className="text-body-sm text-muted-foreground">
+                    {property && t(`property.options.${property}`)} ·{' '}
+                    {t('contact.areasCount', { count: areas.length })}
+                    {previewCount > 0 && ` · ${t('contact.previews', { count: previewCount })}`}
+                  </p>
                 </div>
-                <div className="min-w-36 flex-1">
-                  <Field label={t('contact.visitTime')} htmlFor="c-visit-time">
-                    <Input
-                      id="c-visit-time"
-                      type="time"
-                      step={900}
-                      disabled={!contact.visitDate}
-                      value={contact.visitTime}
-                      onChange={(e) => setContact({ ...contact, visitTime: e.target.value })}
-                    />
-                  </Field>
+                <ul className="flex flex-col gap-3">
+                  {areas.map((a) => {
+                    const c = colorOf(a.colorId);
+                    const photo = a.snapshot ?? a.original;
+                    const size =
+                      a.sizeChoice === 'exact'
+                        ? a.sizeSqft && `${a.sizeSqft} sqft`
+                        : a.sizeChoice && t(`details.sizes.${a.sizeChoice}`);
+                    return (
+                      <li key={a.key} className="flex items-center gap-3">
+                        {photo ? (
+                          <BlobImage
+                            blob={photo}
+                            className="size-12 shrink-0 rounded-md border border-line object-cover"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden
+                            className={cn(
+                              'size-12 shrink-0 rounded-md border',
+                              c ? 'border-line' : 'border-dashed border-input',
+                            )}
+                            style={{ backgroundColor: c?.hex }}
+                          />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-label break-words">
+                            {a.label || t(`areas.names.${a.areaType}`)}
+                          </span>
+                          <span className="block text-body-sm text-muted-foreground">
+                            {[c ? c.name : t('details.noColor'), size].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="border-t border-line pt-3">
+                  <p className="text-caption text-muted-foreground">{t('contact.visit')}</p>
+                  <p className="text-label">{visitText || t('contact.noVisit')}</p>
                 </div>
-              </div>
-              <p className="text-caption text-muted-foreground">{t('contact.datesHelp')}</p>
-            </fieldset>
-            <Field label={t('contact.notes')} htmlFor="c-notes">
-              <Textarea
-                id="c-notes"
-                maxLength={600}
-                value={contact.notes}
-                onChange={(e) => setContact({ ...contact, notes: e.target.value })}
-              />
-            </Field>
+              </CardContent>
+            </Card>
 
             <label className="flex items-start gap-3 text-body-sm">
               <input

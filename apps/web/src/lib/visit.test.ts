@@ -3,13 +3,13 @@ import { formatVisit, today } from './visit';
 
 describe('formatVisit', () => {
   it('is empty without a date, even if a time was picked', () => {
-    expect(formatVisit('', '14:00', 'en')).toBe('');
+    expect(formatVisit('', 'Morning', 'en')).toBe('');
   });
 
-  it('writes the date, with the time only when picked', () => {
+  it('writes the date, with the time of day only when picked', () => {
     expect(formatVisit('2026-12-15', '', 'en')).toMatch(/Tue.*15.*Dec.*2026/);
-    expect(formatVisit('2026-12-15', '', 'en')).not.toMatch(/:/);
-    expect(formatVisit('2026-12-15', '14:30', 'en')).toMatch(/2:30\s*pm/i);
+    expect(formatVisit('2026-12-15', '', 'en')).not.toMatch(/,.*Morning/);
+    expect(formatVisit('2026-12-15', 'Morning', 'en')).toMatch(/2026, Morning$/);
   });
 
   it('writes Malay for Malay guests', () => {

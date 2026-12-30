@@ -169,7 +169,15 @@
       "visit": "Choose today or a later date."
     },
     "visitDate": "Date",
-    "visitTime": "Time"
+    "visitTime": "Time of day",
+    "about": "Your contact",
+    "periods": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "visit": "Site visit",
+    "noVisit": "No day picked"
   },
   "sent": {
     "title": "Almost done!",
