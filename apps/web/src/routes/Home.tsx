@@ -113,7 +113,7 @@ export function Home() {
           </div>
 
           {/* Skirting line and floor: what makes the wall a wall, and where the button stands. */}
-          <div className="border-t-6 border-border-strong bg-card">
+          <div className="border-t-6 border-border-strong">
             <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-4 md:items-start">
               <Button asChild className="w-full md:w-auto md:px-12">
                 <Link to={`/${lang}/request`} state={carried}>
