@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Logo } from '@/components/booking/Logo';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useLang } from '@/lib/lang';
-import { usePublicSettings } from '@/lib/public-api';
 import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
 
 /** True once the page has moved down from the very top. */
 function useScrolled() {
@@ -18,7 +17,7 @@ function useScrolled() {
 }
 
 /**
- * Header (business name → home, EN | BM) and a phone-width column. With `over`, the header floats on
+ * Header (logo → home, EN | BM) and a phone-width column. With `over`, the header floats on
  * whatever the page starts with: clear at the top, in that text color, and frosted glass once
  * scrolled. The page then has to leave room for it (5rem).
  */
@@ -31,10 +30,7 @@ export function PublicLayout({
   wide?: boolean;
   over?: string;
 }) {
-  const { t } = useTranslation();
   const lang = useLang();
-  const settings = usePublicSettings();
-  const name = settings.data?.businessName ?? t('appName');
   const scrolled = useScrolled();
   const column = `mx-auto w-full px-4 ${wide ? 'max-w-3xl' : 'max-w-md'}`;
   const clear = over !== undefined && !scrolled;
@@ -54,9 +50,10 @@ export function PublicLayout({
         <div className={`${column} flex items-center justify-between gap-3 py-4`}>
           <Link
             to={`/${lang}`}
-            className="font-display flex min-h-tap min-w-0 items-center gap-2.5 text-title font-extrabold"
+            className={cn('relative flex min-h-tap items-center', over !== undefined && 'px-4')}
           >
-            <span className="truncate">{name}</span>
+            {over !== undefined && <span aria-hidden className="cellotape" />}
+            <Logo className="relative h-11 w-auto" />
           </Link>
           <LanguageToggle className={over !== undefined ? 'bg-white/75' : undefined} />
         </div>
