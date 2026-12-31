@@ -36,19 +36,20 @@ Open http://localhost:5173. Sign in at `/en/admin/login`, then go to **Settings*
 
 ## Scripts
 
-| Command                               | What it does                                                  |
-| ------------------------------------- | ------------------------------------------------------------- |
-| `npm run dev`                         | API + web with hot reload                                     |
-| `npm run build`                       | Build web, then bundle API into `apps/api/dist`               |
-| `npm start`                           | Apply migrations, then run the built API + web app            |
-| `npm test`                            | Unit tests (no database needed)                               |
-| `npm run test:db`                     | Database tests (needs Postgres running; uses `painting_test`) |
-| `npm run typecheck`                   | Type-check all workspaces                                     |
-| `npm run lint`                        | ESLint                                                        |
-| `npm run db:up` / `db:down`           | Start / stop local Postgres                                   |
-| `npm run db:migrate`                  | Apply database migrations                                     |
-| `npm run db:generate`                 | Generate a migration after editing `db/schema.ts`             |
-| `npm run create-admin -- --email <e>` | Create the (single) admin account; asks for a password        |
+| Command                               | What it does                                                         |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| `npm run dev`                         | API + web with hot reload                                            |
+| `npm run build`                       | Build web, then bundle API into `apps/api/dist`                      |
+| `npm start`                           | Apply migrations, then run the built API + web app                   |
+| `npm test`                            | Unit tests (no database needed)                                      |
+| `npm run test:db`                     | Database tests (needs Postgres running; uses `painting_test`)        |
+| `npm run test:api`                    | API tests with Playwright (needs Postgres; uses `painting_e2e_test`) |
+| `npm run typecheck`                   | Type-check all workspaces                                            |
+| `npm run lint`                        | ESLint                                                               |
+| `npm run db:up` / `db:down`           | Start / stop local Postgres                                          |
+| `npm run db:migrate`                  | Apply database migrations                                            |
+| `npm run db:generate`                 | Generate a migration after editing `db/schema.ts`                    |
+| `npm run create-admin -- --email <e>` | Create the (single) admin account; asks for a password               |
 
 ## Continuous integration
 
