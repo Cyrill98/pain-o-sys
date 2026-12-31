@@ -1,5 +1,6 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Select as Menu } from 'radix-ui';
+import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /** Radix items can't have an empty value, so '' ("not sure") travels under this name. */
@@ -151,5 +152,12 @@ export function Segmented<T extends string>({
         </label>
       ))}
     </div>
+  );
+}
+
+/** Turns while something is being prepared or sent. The words beside it say what. */
+export function Spinner() {
+  return (
+    <LoaderCircle aria-hidden className="size-5 shrink-0 animate-spin motion-reduce:animate-none" />
   );
 }
