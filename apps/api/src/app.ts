@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type ErrorRequestHandler } from 'express';
 import helmet from 'helmet';
-import type { HealthResponse } from '@app/shared';
+import { pageAt, type HealthResponse } from '@app/shared';
 import { config } from './config.js';
 import { sessionMiddleware } from './auth/session.js';
 import { sendError } from './http/errors.js';
@@ -29,12 +29,11 @@ export function createApp() {
           // 'wasm-unsafe-eval': lets the browser compile WebAssembly (the wall-selection model).
           scriptSrc: ["'self'", "'wasm-unsafe-eval'", TURNSTILE],
           frameSrc: [TURNSTILE],
-          // The service worker fetches (and caches) Google Fonts.
-          connectSrc: ["'self'", 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'],
+          connectSrc: ["'self'"],
           workerSrc: ["'self'", 'blob:'],
           manifestSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-          fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          fontSrc: ["'self'"],
           imgSrc: ["'self'", 'data:', 'blob:'],
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
@@ -73,14 +72,20 @@ export function createApp() {
   if (config.isProd && fs.existsSync(config.webDistDir)) {
     // A missing built file (an old name after a deploy) must be a 404, not the app's HTML:
     // the service worker would cache that HTML as the script.
+    // Built file names change with their content, so browsers may keep them for a year.
     app.use(
       '/assets',
-      express.static(path.join(config.webDistDir, 'assets'), { fallthrough: false }),
+      express.static(path.join(config.webDistDir, 'assets'), {
+        fallthrough: false,
+        immutable: true,
+        maxAge: '1y',
+      }),
     );
     app.use(express.static(config.webDistDir, { index: false }));
     const indexHtml = fs.readFileSync(path.join(config.webDistDir, 'index.html'), 'utf8');
     app.get('/{*splat}', (req, res) => {
       res
+        .status(pageAt(req.path).page === 'notFound' ? 404 : 200)
         .set('Cache-Control', 'no-cache')
         .type('html')
         .send(withSeo(indexHtml, req.path, config.SITE_URL));

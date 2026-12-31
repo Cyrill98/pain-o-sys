@@ -78,8 +78,8 @@
 
 @theme inline {
   /* Type families */
-  --font-sans: 'Figtree', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
 
   /* Type styles: text-display-lg, text-display-md (pair with font-display), text-title,
      text-body, text-body-sm, text-label, text-time, text-caption */

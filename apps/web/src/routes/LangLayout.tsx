@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SEO } from '@app/shared';
+import { SEO, pageAt } from '@app/shared';
 import { Navigate, Outlet, useLocation, useParams } from 'react-router';
 import { isLanguage, preferredLanguage } from '@/i18n/detect';
 
@@ -18,9 +18,12 @@ export function LangLayout() {
   }, [lng, i18n]);
 
   useLayoutEffect(() => {
-    // Public pages say what the business does (bookmarks, history, tabs); admin pages don't need to.
-    const isAdmin = location.pathname.split('/')[2] === 'admin';
-    document.title = isLanguage(lng) && !isAdmin ? SEO[lng].title : t('appName');
+    // Each public page names itself (bookmarks, history, tabs); admin pages don't need to.
+    const { page } = pageAt(location.pathname);
+    document.title =
+      isLanguage(lng) && page !== 'admin'
+        ? SEO[lng][page === 'home' ? 'title' : page]
+        : t('appName');
   }, [t, lng, location.pathname]);
 
   if (!isLanguage(lng)) {

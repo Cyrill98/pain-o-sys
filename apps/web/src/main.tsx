@@ -6,6 +6,9 @@ import './i18n'; // must run before the first render
 import './lib/install'; // catch the browser's install event as early as possible
 import { router } from './router';
 import { AppStatus } from './components/pwa/AppStatus';
+// The fonts, served from our own site.
+import '@fontsource-variable/figtree';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
 import './index.css';
 
 const queryClient = new QueryClient();
