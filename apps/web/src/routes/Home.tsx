@@ -131,11 +131,6 @@ export function Home() {
             {t('home.promiseTitle')}
           </h2>
           <p className="mt-3 text-body">{t('home.promise')}</p>
-          <Button asChild variant="outline" className="mt-5 w-full md:w-auto md:px-12">
-            <Link to={`/${lang}/request`} state={carried}>
-              {t('home.cta')}
-            </Link>
-          </Button>
         </section>
 
         <InstallPrompt />
