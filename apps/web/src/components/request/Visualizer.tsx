@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useBlocker } from 'react-router';
 import { Brush, Camera, Eraser, ImagePlus, Pointer, RotateCcw, Undo2, X } from 'lucide-react';
 import type { Color } from '@app/shared';
+import { Spinner } from '@/components/request/fields';
 import { Button } from '@/components/ui/button';
 import { readableOn } from '@/lib/color-utils';
 import { brush, feather, floodSelect, recolor, type Pixels } from '@/lib/recolor';
@@ -63,6 +64,7 @@ export function Visualizer({
   const [smart, setSmart] = useState<Smart>({ state: 'loading', percent: null });
   const [selecting, setSelecting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   const segmenter = useRef<Segmenter | null>(null);
   const embedding = useRef<Embedding | null>(null);
@@ -352,9 +354,63 @@ export function Visualizer({
         </div>
 
         {!base ? (
-          <div className="flex flex-1 flex-col justify-center gap-4 overflow-y-auto px-4 pb-4">
-            <p className="text-body text-muted-foreground">{t('visualizer.disclaimer')}</p>
-            <label className="inline-flex h-tap cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-primary-foreground">
+          <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {/* The empty wall: tap (or drop a file) to choose from the gallery. The patch is the
+                paint that is about to be tried. */}
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                void onFile(e.dataTransfer.files[0]);
+              }}
+              className={cn(
+                'flex min-h-72 flex-1 cursor-pointer flex-col items-center justify-center gap-6 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
+                dragging ? 'border-ink bg-brand-soft' : 'border-input hover:bg-card',
+              )}
+            >
+              {color && (
+                <span className="relative block -rotate-2">
+                  <span
+                    className="flex h-36 w-32 items-end rounded-2xl border-6 border-white p-2.5 text-left text-label shadow-soft"
+                    style={{ backgroundColor: color.hex, color: readableOn(color.hex) }}
+                  >
+                    {color.name}
+                  </span>
+                  <span aria-hidden className="tape -top-2.5 left-1/2 -translate-x-1/2 -rotate-3" />
+                </span>
+              )}
+              <span className="flex items-center gap-2 text-title text-balance" aria-live="polite">
+                {busy && <Spinner />}
+                {busy ? t('visualizer.working') : t('visualizer.addWall')}
+              </span>
+              <span className="inline-flex min-h-tap items-center gap-2 text-label underline underline-offset-4">
+                <ImagePlus className="size-5" aria-hidden />
+                {t('visualizer.upload')}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => void onFile(e.target.files?.[0])}
+              />
+            </label>
+            {error && (
+              <p
+                role="alert"
+                className="rounded-md bg-danger-soft px-4 py-3 text-body-sm text-danger"
+              >
+                {error}
+              </p>
+            )}
+            <p className="text-caption text-muted-foreground">{t('visualizer.disclaimer')}</p>
+            <label className="inline-flex h-tap shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
               <Camera className="size-5" aria-hidden />
               {t('visualizer.take')}
               <input
@@ -365,27 +421,6 @@ export function Visualizer({
                 onChange={(e) => void onFile(e.target.files?.[0])}
               />
             </label>
-            <label className="inline-flex h-tap cursor-pointer items-center justify-center gap-2 rounded-md border border-line bg-card px-6 font-semibold">
-              <ImagePlus className="size-5" aria-hidden />
-              {t('visualizer.upload')}
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(e) => void onFile(e.target.files?.[0])}
-              />
-            </label>
-            {busy && (
-              <p className="text-body-sm text-muted-foreground">{t('visualizer.working')}</p>
-            )}
-            {error && (
-              <p
-                role="alert"
-                className="rounded-md bg-danger-soft px-4 py-3 text-body-sm text-danger"
-              >
-                {error}
-              </p>
-            )}
           </div>
         ) : (
           <>

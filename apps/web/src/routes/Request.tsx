@@ -31,7 +31,7 @@ import { BlobImage } from '@/components/request/BlobImage';
 import { PublicLayout } from '@/components/booking/PublicLayout';
 import { Turnstile } from '@/components/booking/Turnstile';
 import { ColorPicker } from '@/components/request/ColorPicker';
-import { Field, Segmented, Select, Textarea } from '@/components/request/fields';
+import { Field, Segmented, Select, Spinner, Textarea } from '@/components/request/fields';
 import { Visualizer, type VisualizerResult } from '@/components/request/Visualizer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -193,6 +193,9 @@ export function Request() {
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [removed, setRemoved] = useState<{ area: AreaDraft; index: number } | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  /** The area whose photo is being prepared. */
+  const [addingPhoto, setAddingPhoto] = useState<string | null>(null);
+  const [upload, setUpload] = useState({ done: 0, total: 0 });
   const top = useRef<HTMLDivElement>(null);
 
   // Free object URLs of preview thumbnails when leaving the page.
@@ -356,11 +359,14 @@ export function Request() {
   const addPhoto = async (key: string, file: File | undefined) => {
     if (!file) return;
     setPhotoError(null);
+    setAddingPhoto(key);
     try {
       const original = await toBlob(await loadScaled(file));
       update(key, { original, mask: null, snapshot: null, snapshotUrl: null });
     } catch {
       setPhotoError(key);
+    } finally {
+      setAddingPhoto(null);
     }
   };
 
@@ -443,12 +449,19 @@ export function Request() {
     }
     setError(null);
     try {
-      setBusy('upload');
+      const total = areas.flatMap((a) => [a.original, a.snapshot]).filter(Boolean).length;
+      setUpload({ done: 0, total });
+      setBusy(total ? 'upload' : 'send');
+      const send = async (photo: Blob) => {
+        const id = await uploadImage(photo);
+        setUpload((u) => ({ ...u, done: u.done + 1 }));
+        return id;
+      };
       const withPhotos = await Promise.all(
         areas.map(async (a) => ({
           a,
-          originalPhotoId: a.original ? await uploadImage(a.original) : null,
-          snapshotId: a.snapshot ? await uploadImage(a.snapshot) : null,
+          originalPhotoId: a.original ? await send(a.original) : null,
+          snapshotId: a.snapshot ? await send(a.snapshot) : null,
         })),
       );
       setBusy('send');
@@ -783,12 +796,21 @@ export function Request() {
                           </>
                         ) : (
                           <label className="inline-flex min-h-tap cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-input bg-card px-4 text-label focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
-                            <ImagePlus className="size-5" aria-hidden />
-                            {t('details.addPhoto')}
+                            {addingPhoto === a.key ? (
+                              <Spinner />
+                            ) : (
+                              <ImagePlus className="size-5" aria-hidden />
+                            )}
+                            <span aria-live="polite">
+                              {addingPhoto === a.key
+                                ? t('visualizer.working')
+                                : t('details.addPhoto')}
+                            </span>
                             <input
                               type="file"
                               accept="image/*"
                               className="sr-only"
+                              disabled={addingPhoto !== null}
                               onChange={(e) => {
                                 void addPhoto(a.key, e.target.files?.[0]);
                                 e.target.value = '';
@@ -1173,11 +1195,17 @@ export function Request() {
                 className="flex-[2]"
                 disabled={!settings.isSuccess || busy !== null}
               >
-                {busy === 'upload'
-                  ? t('contact.uploading')
-                  : busy === 'send'
-                    ? t('contact.submitting')
-                    : t('contact.submit')}
+                {busy && <Spinner />}
+                <span aria-live="polite">
+                  {busy === 'upload'
+                    ? t('contact.uploading', {
+                        n: Math.min(upload.done + 1, upload.total),
+                        total: upload.total,
+                      })
+                    : busy === 'send'
+                      ? t('contact.submitting')
+                      : t('contact.submit')}
+                </span>
               </Button>
             </div>
           </form>
