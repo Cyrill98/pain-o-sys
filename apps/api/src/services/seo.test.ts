@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pageAt } from '@app/shared';
 import { robots, sitemap, withSeo } from './seo.js';
 
 const SITE = 'https://example.test';
@@ -25,8 +26,33 @@ describe('withSeo', () => {
     expect(withSeo(PAGE, '/', SITE)).toContain('href="https://example.test/ms"');
   });
 
-  it('leaves other pages alone', () => {
-    expect(withSeo(PAGE, '/en/admin', SITE)).toBe(PAGE);
+  it('gives each public page its own title, language and links', () => {
+    const en = withSeo(PAGE, '/en/request', SITE);
+    expect(en).toContain('<html lang="en"');
+    expect(en).toContain('<title>Get a quote | PakManCat</title>');
+    expect(en).toContain('hreflang="ms" href="https://example.test/ms/request"');
+    expect(withSeo(PAGE, '/ms/privacy', SITE)).toContain(
+      '<title>Notis privasi | PakManCat</title>',
+    );
+  });
+
+  it('keeps admin pages plain and unknown pages out of search', () => {
+    expect(withSeo(PAGE, '/en/admin', SITE)).toContain('<title>PakManCat</title>');
+    expect(withSeo(PAGE, '/en/nope', SITE)).toContain('noindex');
+  });
+});
+
+describe('pageAt', () => {
+  it('knows every address the app has, with or without a language', () => {
+    for (const path of ['/', '/en', '/ms/request', '/request', '/en/privacy', '/admin/login'])
+      expect(pageAt(path).page, path).not.toBe('notFound');
+    for (const path of ['/en/admin/requests/abc', '/ms/admin/colors', '/en/admin/settings/'])
+      expect(pageAt(path).page, path).toBe('admin');
+  });
+
+  it('calls anything else not found', () => {
+    for (const path of ['/nope', '/en/nope', '/en/admin/nope', '/en/request/x', '/models/x.onnx'])
+      expect(pageAt(path).page, path).toBe('notFound');
   });
 });
 

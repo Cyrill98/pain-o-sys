@@ -47,7 +47,12 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
           // Not for every visitor: the wall model's library and the painter's own pages are
           // cached the first time they are used (see src/sw.ts).
-          globIgnores: ['**/assets/transformers.web-*.js', '**/assets/Admin*.js'],
+          globIgnores: [
+            '**/assets/transformers.web-*.js',
+            '**/assets/Admin*.js',
+            // Font subsets English and Malay don't use; fetched only if a character needs one.
+            '**/assets/*-{latin-ext,vietnamese}-*.woff2',
+          ],
         },
         // The service worker only runs in production builds (`npm run build` + `npm start`).
         devOptions: { enabled: false },
@@ -56,6 +61,10 @@ export default defineConfig(({ mode }) => {
     envDir,
     resolve: {
       alias: { '@': path.resolve(dirname, 'src') },
+    },
+    build: {
+      // Keep small fonts as files: the security policy (apps/api) blocks `data:` fonts.
+      assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     },
     server: {
       port: 5173,

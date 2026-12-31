@@ -1,4 +1,4 @@
-import { LANGUAGES, SEO } from '@app/shared';
+import { LANGUAGES, SEO, pageAt } from '@app/shared';
 
 /** Public pages worth listing for search engines, after the language segment. */
 const PAGES = ['', '/request', '/privacy'];
@@ -7,34 +7,42 @@ const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Put the home page's title, description and language links into the built index.html, so search
- * engines and link previews (which may not run scripts) can read them. Other pages are unchanged.
+ * Put the page's language, title, description and language links into the built index.html, so
+ * search engines and link previews (which may not run scripts) can read them.
  */
 export function withSeo(html: string, pathname: string, siteUrl: string) {
-  const path = pathname.replace(/\/+$/, '');
-  // "/" is what people share; it gets the Malay text.
-  const lang = path === '' ? 'ms' : LANGUAGES.find((l) => path === `/${l}`);
-  if (!lang) return html;
+  const { lang: named, page } = pageAt(pathname);
+  // An address without a language, "/" above all, is what people share; it gets the Malay text.
+  const lang = named ?? 'ms';
+  const text = SEO[lang];
 
-  const base = siteUrl.replace(/\/+$/, '');
-  const title = escape(SEO[lang].title);
-  const description = escape(SEO[lang].description);
-  const url = escape(`${base}/${lang}`);
-  const head = [
-    `<title>${title}</title>`,
-    `<meta name="description" content="${description}" />`,
-    `<link rel="canonical" href="${url}" />`,
-    ...LANGUAGES.map(
-      (l) => `<link rel="alternate" hreflang="${l}" href="${escape(`${base}/${l}`)}" />`,
-    ),
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:url" content="${url}" />`,
-  ].join('\n    ');
+  let head: string[];
+  if (page === 'admin') {
+    head = ['<title>PakManCat</title>'];
+  } else if (page === 'notFound') {
+    head = [`<title>${escape(text.notFound)}</title>`, '<meta name="robots" content="noindex" />'];
+  } else {
+    const base = siteUrl.replace(/\/+$/, '');
+    const suffix = page === 'home' ? '' : `/${page}`;
+    const title = escape(page === 'home' ? text.title : text[page]);
+    const description = page === 'privacy' ? null : escape(text.description);
+    const url = escape(`${base}/${lang}${suffix}`);
+    head = [
+      `<title>${title}</title>`,
+      ...(description ? [`<meta name="description" content="${description}" />`] : []),
+      `<link rel="canonical" href="${url}" />`,
+      ...LANGUAGES.map(
+        (l) => `<link rel="alternate" hreflang="${l}" href="${escape(`${base}/${l}${suffix}`)}" />`,
+      ),
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:title" content="${title}" />`,
+      ...(description ? [`<meta property="og:description" content="${description}" />`] : []),
+      `<meta property="og:url" content="${url}" />`,
+    ];
+  }
 
   return html
-    .replace(/<!-- seo -->[\s\S]*<!-- \/seo -->/, () => head)
+    .replace(/<!-- seo -->[\s\S]*<!-- \/seo -->/, () => head.join('\n    '))
     .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
 }
 
