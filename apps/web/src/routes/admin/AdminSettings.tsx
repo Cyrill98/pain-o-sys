@@ -63,6 +63,7 @@ export function AdminSettings() {
           >
             <Input
               id="s-wa"
+              aria-describedby="s-wa-hint"
               type="tel"
               inputMode="tel"
               placeholder="012-345 6789"

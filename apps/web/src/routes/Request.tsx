@@ -279,9 +279,19 @@ export function Request() {
     return () => clearTimeout(timer);
   }, [restored, result, property, areas, contact, consent, homeColor, shelved]);
 
+  // On a new step, start at the top and move focus to its heading, so screen readers announce it.
+  // The step first shown is left alone.
+  const shownStep = useRef<Step | null>(null);
   useEffect(() => {
+    if (!restored) return;
+    const moved = shownStep.current !== null && shownStep.current !== step;
+    shownStep.current = step;
     top.current?.scrollIntoView({ block: 'start' });
-  }, [step]);
+    if (moved)
+      top.current
+        ?.querySelector<HTMLElement>('[data-step-heading]')
+        ?.focus({ preventScroll: true });
+  }, [step, restored]);
 
   const update = (key: string, patch: Partial<AreaDraft>) =>
     setAreas((list) => list.map((a) => (a.key === key ? { ...a, ...patch } : a)));
@@ -527,7 +537,13 @@ export function Request() {
 
         {step === 'property' && (restored || !reloadedSent) && (
           <section className="flex flex-col gap-4">
-            <h1 className="font-display text-display-md">{t('property.title')}</h1>
+            <h1
+              data-step-heading
+              tabIndex={-1}
+              className="font-display text-display-md outline-none"
+            >
+              {t('property.title')}
+            </h1>
             {colorOf(homeColor) && (
               <p className="flex items-center gap-3 text-body-sm">
                 <span
@@ -561,7 +577,13 @@ export function Request() {
         {step === 'areas' && property && (
           <section className="flex flex-col gap-4">
             <div>
-              <h1 className="font-display text-display-md">{t('areas.title')}</h1>
+              <h1
+                data-step-heading
+                tabIndex={-1}
+                className="font-display text-display-md outline-none"
+              >
+                {t('areas.title')}
+              </h1>
               <p className="mt-1 text-body-sm text-muted-foreground">{t('areas.hint')}</p>
             </div>
             <ul className="flex flex-col gap-2">
@@ -607,7 +629,13 @@ export function Request() {
         {step === 'details' && (
           <section className="flex flex-col gap-4">
             <div>
-              <h1 className="font-display text-display-md">{t('details.title')}</h1>
+              <h1
+                data-step-heading
+                tabIndex={-1}
+                className="font-display text-display-md outline-none"
+              >
+                {t('details.title')}
+              </h1>
               <p className="mt-1 text-body-sm text-muted-foreground">{t('details.hint')}</p>
             </div>
             {areas.map((a) => {
@@ -783,6 +811,7 @@ export function Request() {
                     >
                       <Select
                         id={`size-${a.key}`}
+                        aria-describedby={`size-${a.key}-hint`}
                         value={a.sizeChoice}
                         onValueChange={(sizeChoice) => update(a.key, { sizeChoice })}
                         options={[
@@ -880,7 +909,13 @@ export function Request() {
 
         {step === 'contact' && (
           <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-5" noValidate>
-            <h1 className="font-display text-display-md">{t('contact.title')}</h1>
+            <h1
+              data-step-heading
+              tabIndex={-1}
+              className="font-display text-display-md outline-none"
+            >
+              {t('contact.title')}
+            </h1>
 
             <Card>
               <CardContent className="flex flex-col gap-5">
@@ -909,7 +944,7 @@ export function Request() {
                   <Input
                     id="c-phone"
                     aria-invalid={Boolean(fieldErrors.phone)}
-                    aria-describedby={fieldErrors.phone ? 'c-phone-error' : undefined}
+                    aria-describedby={fieldErrors.phone ? 'c-phone-error' : 'c-phone-hint'}
                     onBlur={() => {
                       if (contact.phone.trim())
                         setFieldErrors((e) => ({ ...e, phone: phoneError() }));
@@ -1151,7 +1186,13 @@ export function Request() {
         {step === 'sent' && result && <RequestSheet message={result.message} areas={areas} />}
         {step === 'sent' && result && (
           <section className="flex flex-col gap-5 print:hidden">
-            <h1 className="font-display text-display-md">{t('sent.title')}</h1>
+            <h1
+              data-step-heading
+              tabIndex={-1}
+              className="font-display text-display-md outline-none"
+            >
+              {t('sent.title')}
+            </h1>
             <p className="text-body">{opened ? t('sent.opened') : t('sent.body')}</p>
 
             {result.whatsappUrl ? (
