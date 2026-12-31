@@ -55,7 +55,7 @@ Open http://localhost:5173. Sign in at `/en/admin/login`, then go to **Settings*
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request:
 
-- **Checks, tests and build:** formatting, lint, typecheck, unit tests, database tests (against a Postgres service) and the production build.
+- **Checks, tests and build:** formatting, lint, typecheck, unit tests, database tests and Playwright API tests (against a Postgres service), and the production build.
 - **Docker image builds:** builds the production image to catch Dockerfile problems early.
 
 The wall-selection model files are cached between runs.
