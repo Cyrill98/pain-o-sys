@@ -34,6 +34,16 @@ registerRoute(
   }),
 );
 
+// Built files left out of the precache (see vite.config.ts). Their names change with their content,
+// so a cached copy is never stale. Precached files are answered by the route above.
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/'),
+  new CacheFirst({
+    cacheName: 'app-chunks',
+    plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 180 * 24 * 3600 })],
+  }),
+);
+
 // The wall-selection model and its WebAssembly runtime are big (tens of MB) and never change for a
 // given file name, so keep them after the first download. They are fetched only when the
 // visualizer is opened, and are not part of the precached app shell.

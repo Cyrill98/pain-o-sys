@@ -45,6 +45,9 @@ export default defineConfig(({ mode }) => {
         },
         injectManifest: {
           globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
+          // Not for every visitor: the wall model's library and the painter's own pages are
+          // cached the first time they are used (see src/sw.ts).
+          globIgnores: ['**/assets/transformers.web-*.js', '**/assets/Admin*.js'],
         },
         // The service worker only runs in production builds (`npm run build` + `npm start`).
         devOptions: { enabled: false },

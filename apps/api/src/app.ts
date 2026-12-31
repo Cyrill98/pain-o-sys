@@ -71,6 +71,12 @@ export function createApp() {
 
   // Production: serve the built PWA, falling back to index.html for client-side routes.
   if (config.isProd && fs.existsSync(config.webDistDir)) {
+    // A missing built file (an old name after a deploy) must be a 404, not the app's HTML:
+    // the service worker would cache that HTML as the script.
+    app.use(
+      '/assets',
+      express.static(path.join(config.webDistDir, 'assets'), { fallthrough: false }),
+    );
     app.use(express.static(config.webDistDir, { index: false }));
     const indexHtml = fs.readFileSync(path.join(config.webDistDir, 'index.html'), 'utf8');
     app.get('/{*splat}', (req, res) => {
@@ -82,6 +88,7 @@ export function createApp() {
   }
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+    if (err?.status === 404) return sendError(res, 404, 'NOT_FOUND');
     if (err?.type === 'entity.parse.failed') return sendError(res, 400, 'INVALID_JSON');
     if (err?.type === 'entity.too.large') return sendError(res, 413, 'TOO_LARGE');
     console.error(err);

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode } from 'react';
 import { Select as Menu } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
@@ -14,8 +14,10 @@ export function Select<T extends string>({
   value,
   options,
   onValueChange,
+  'aria-describedby': describedBy,
 }: {
   id: string;
+  'aria-describedby'?: string;
   value: T;
   options: { value: T; label: string }[];
   onValueChange: (v: T) => void;
@@ -27,6 +29,7 @@ export function Select<T extends string>({
     >
       <Menu.Trigger
         id={id}
+        aria-describedby={describedBy}
         className="flex h-tap w-full items-center justify-between gap-3 rounded-md border border-input bg-card px-4 text-left text-body text-foreground"
       >
         <span className="truncate">
@@ -83,9 +86,10 @@ export function Field({
   children,
 }: {
   label: string;
+  /** Give the control aria-describedby={`${htmlFor}-hint`}. */
   hint?: string;
   htmlFor: string;
-  /** Shown under the control; give the control aria-describedby={`${htmlFor}-error`}. */
+  /** Shown under the control, in place of the hint; give the control aria-describedby={`${htmlFor}-error`}. */
   error?: string;
   children: ReactNode;
 }) {
@@ -100,13 +104,17 @@ export function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="text-caption text-muted-foreground">{hint}</p>
+        hint && (
+          <p id={`${htmlFor}-hint`} className="text-caption text-muted-foreground">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
 }
 
-/** Two or three mutually exclusive buttons. */
+/** Two or three mutually exclusive choices: real radio buttons drawn as a row of buttons. */
 export function Segmented<T extends string>({
   value,
   options,
@@ -118,24 +126,29 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
   label: string;
 }) {
+  const name = useId();
   return (
     <div role="radiogroup" aria-label={label} className="flex gap-2">
       {options.map((o) => (
-        <button
+        <label
           key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex h-tap flex-1 items-center justify-center rounded-md border px-3 text-label transition-colors',
+            'relative inline-flex h-tap flex-1 cursor-pointer items-center justify-center rounded-md border px-3 text-label transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
             value === o.value
               ? 'border-transparent bg-brand-soft text-ink'
               : 'border-line hover:bg-accent',
           )}
         >
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            onChange={() => onChange(o.value)}
+            className="sr-only"
+          />
           {o.label}
-        </button>
+        </label>
       ))}
     </div>
   );
